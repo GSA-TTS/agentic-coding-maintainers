@@ -1,6 +1,6 @@
 ---
 title: "Task-store W0: bounded decision and evidence checkpoint"
-description: "Current-source read manifest, maintainer decision request and remaining W0 evidence gaps; not migration approval"
+description: "Current-source read manifest, recorded D1/D8 planning decisions and remaining W0 evidence gaps; not migration approval"
 status: proposed
 tier: 2
 date: "2026-12-29"
@@ -25,11 +25,12 @@ operator choice of a Markdown work record instead of new issues (lines 48–58 a
 the source pin). That is distinct from D7's issue-creation question.
 
 The inspected planning documents label their D1–D10 material as proposals or
-recommendations. This checkpoint supplies no human adoption receipt for those
-implementation choices. It does **not** claim that no decision exists elsewhere:
-issue/PR discussions and operator history were not searched here. Before treating
-a choice as adopted, retain the human's explicit disposition, date, source
-revision, scope and decision reference, and reconcile it with the owning issue.
+recommendations. After the initial draft, the operator explicitly accepted the
+D1 planning basis and set the D8 remaining-review scope, as recorded below.
+Implementation adoption remains deferred. The source author did not search
+issue/PR discussions or operator history; this does **not** claim that no other
+decision exists elsewhere. Reconcile any additional decision with the owning
+issue and retain its explicit disposition, date, revision, scope and reference.
 
 Preserve 6 workers / 2 implementation lanes, #154's UNKNOWN evidence and pending
 reservation, and #158's pause. This document activates no runtime, native creation,
@@ -79,35 +80,44 @@ certification of the old pins, or an exhaustive Markdown census. Only the ranges
 above are independently read for this checkpoint; the guidance itself is not
 published as evidence.
 
-## D1–D10: recommendations versus decisions still needed
+## D1–D10: planning decisions and remaining implementation choices
 
-The human evidence boundary above applies to every row. Defaults in the original
-inventory are planning defaults, not newly recorded human decisions. Current
-source observations support the recommendations below, but do not adopt them.
+Defaults in the original inventory remain planning defaults. The dated D1/D8
+dispositions below are explicit human decisions; the other recommendations are
+supported by bounded source observations but are not adopted here.
 
 | ID | Recommendation for consideration | Decision / evidence still required |
 | --- | --- | --- |
-| D1 | Retain the historical inventory and amend the planning basis with the two deltas and this bounded checkpoint. | Human accept/amend/reject disposition for the seam basis; accepting research or delivery alone is not implementation adoption. |
+| D1 | Retain the historical inventory and amend the planning basis with the two deltas and this bounded checkpoint. | **Planning basis accepted, 2026-12-29; implementation adoption deferred.** See the recorded decision below. |
 | D2 | Keep the minimal API provisional; forward **both** `allow_bound` and `allow_native` without widening caller permissions. Leave unexpressed held-lock windows with their owners. | API/lock choice after caller review. Core 567–590, 887–891, 1017–1031 and 2289–2294 expose the independent gates; standing gate lifetime is not a single task write (`standing-grant-dispatch.py:57–92`). |
 | D3 | Require tester-assisted control-flow review of S1/S2/S4/S8 and R8/G4 before replacing sections with `apply`. | Repeated calls versus held lock remains unresolved. R8 310–367 retries coordinator entry only, with guard → evidence → barrier → settlement → barrier → re-guard → release; UNKNOWN returns with reservation pending. G4 188–194 delegates to it. Historical S1/S2 launch/receipt and S8 persist paths were not re-read here. |
 | D4 | Keep reservations and ordered lifecycle effects outside the first storage seam. | Human scope disposition; preserve native full-owner/reverse-lease checks (core 1888–1961) and physical release selection (1047–1071), not merely task-id/token matching. No lifecycle migration is proposed here. |
 | D5 | Document layout/family and validator authority before migrating readers; retain independent readers and account for transitive journal/core loads. | Per-reader leave/contract/route choice; full R/S15 and transitive-load refresh remains. R8 167–176 still uses R1 selected reads, not core `read_task`; the native delta's S15/R9 load findings remain bounded prior evidence. |
 | D6 | Defer extraction until manifest and retained-plan/rollback effects are explicitly accepted. Hash any delegated seam module in the same change. | Human accept/defer choice, plus separate assignment-journal/standing-grant coverage decision. The nine-name list (`execution-plan.py:21–28,53–54`) contains neither module; shared settlement does not automatically include them. Preserve retained bytes; do not repair old plans by editing them. |
 | D7 | Retain the conditional Markdown tracker and its recorded operator choice. | This is not authorization to create issues, admit W1–W7 or choose their implementation. Any change to that tracking choice needs its own explicit disposition. |
-| D8 | Use this pin for this bounded evidence only; finish A3 and every affected consumer/citation/assumption/test refresh against the actual implementation base, checking competing work first. | Human re-pin/adoption disposition with exact base and remaining scope. This manifest is not the exhaustive refresh and does not adopt provisional names over an existing seam. |
+| D8 | Finish A3 and every affected consumer/citation/assumption/test refresh, checking competing work and relevant changes before implementation. | **Remaining review baseline and scope set, 2026-12-29:** `0c548c4f0dcdf272d0f6fabf25fd64519049ce7d`; interface selection provisional. This manifest is not the exhaustive refresh. |
 | D9 | Keep S4 separate pending caller-equivalent strict-mode fixtures. | Human keep/add choice; core native physical reads do not settle equivalence. S4's byte decoder rejects duplicates/literal nonfinite constants and its reader has caller bounds/ancestor checks (review-collect 53–88; foreground-delivery 565–569). Explicitly decide the R8/G4 fence enumeration behavior too. |
 | D10 | Keep root readers separate until per-reader equal-guard evidence exists. | Human keep/equal-guard choice. R1 refuses every float and bounds depth/strings/containers (88–122), with private selected directories/files (441–481); core 290–383,478–492 is not that contract. Preserve each caller's accepted inputs, refusals, sequencing and errors, or request an explicit behavior-change decision. |
 
-### Requested human response: D1 and D8
+### Recorded human decisions: D1 and D8 — 2026-12-29
 
-Please record **D1: accept / amend / reject** the inventory-plus-deltas as a
-planning basis, explicitly stating whether implementation-basis adoption remains
-deferred (recommended while the gaps below remain). Record **D8: the exact
-revision and scope for the remaining full refresh**, and whether to adopt an
-existing seam after competing-work reconciliation or retain provisional names.
-If a prior decision already supplies either answer, cite it and its applicability
-instead of inferring a new answer from a merged documentation PR. These responses
-alone do not complete W0 or admit W1; W1 also requires its recorded D2/D6 gates.
+The workspace operator (@wz-gsa) explicitly supplied the following decisions in
+the maintainer orchestration conversation after reviewing the D1/D8 request.
+The primary retained that direct response and added this record after the source
+author's initial draft; it is not inferred from PR #206's merge or an agent vote.
+
+> D1: Accept the inventory and supplements as the W0 planning basis; defer implementation adoption.
+> D8: Complete the remaining W0 review against 0c548c4, reconcile competing work, and refresh relevant changes before implementation. Keep interface selection provisional.
+
+The abbreviated baseline resolves to
+`0c548c4f0dcdf272d0f6fabf25fd64519049ce7d`, the merged PR #206 revision. D1
+accepts the inventory and supplements for finishing W0 with the gaps below
+retained. D8 directs the remaining review at that baseline, including competing
+work reconciliation and a relevant-change refresh before implementation. It
+does not select an interface or assert that those reviews are already complete.
+These decisions alone do not complete W0/A3 or admit W1; the remaining evidence
+and W1's D2/D6 gates still apply. Delivery of this document needs its own
+exact-head review and human merge decision.
 
 ## Remaining evidence, without duplicating the historical inventory
 
@@ -144,6 +154,7 @@ The publisher protocol 382–389 explicitly defers UNKNOWN abandonment; process
 disappearance is not termination proof. Neither this recovery gap nor completion
 of documentation reads authorizes releasing #154, resuming #158 or clearing locks.
 
-AI assistance: GPT 6 Astra in OpenCode, static inspection and drafting only.
+AI assistance: GPT 6 Astra in OpenCode, static inspection and drafting, with
+primary transcription of the subsequent explicit human D1/D8 decisions.
 Primary-owned isolated checks and independent fixed-head review remain required
 before delivery; human acceptance is separate from those checks.
