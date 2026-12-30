@@ -222,10 +222,14 @@ strict gate: returned-zero <gate-id>
 The ordered IDs are `make-check`, `core-quality`, `gitleaks-staged`,
 `gitleaks-history`, and `trivy-filesystem`. Each ID is a literal in the script;
 no command output, input metadata or environment value is interpolated. Writes
-are best effort and cannot replace the gate's exit status. Commands, arguments,
+are best effort: each marker alone runs in a short-lived guarded subshell so a
+closed stderr reader's SIGPIPE cannot terminate the main shell at that write.
+There is no global signal-ignore trap. Commands, arguments,
 order, repository-root selection, inherited environment, stdin/stdout/stderr,
 index/history selection, `set -euo pipefail`, and the final `strict checks: PASS`
-remain unchanged. There is no conditional command wrapper, failure trap or
+remain unchanged. Gates remain direct, with unchanged sessions and signal
+dispositions; only marker writes gain subshells, not a supervisor. There is no
+conditional gate-command wrapper, failure trap or
 failure-summary inference. Validate-only and preflight failures emit no gate
 boundaries. A start without returned-zero is **incomplete observation**, not a
 diagnosis of failure, timeout or cancellation. Returned-zero records only that
@@ -235,7 +239,7 @@ Granularity is intentionally coarse: `make check` and core quality each expose
 one outer boundary, not per-test/analyzer progress. Direct invocation can expose
 these lines before a gate finishes; standard pre-commit buffers hook output, so
 this is **not a live hook display**. No heartbeat, elapsed time, JSONL journal,
-output capture/cap, retry, scheduler, process/session change, skip or reusable
+output capture/cap, retry, scheduler, gate process/session change, skip or reusable
 receipt is added to the runner. Markers are not durable or authenticated evidence.
 
 The new guest-only fixture copies the actual strict script into a synthetic root
@@ -245,7 +249,13 @@ order expectations cover all five gates and version probes; byte-level stream
 assertions include stdin consumption, stdout and stderr. Distinct failure codes
 test every gate's stop boundary. Fixtures also cover missing/mismatched tools,
 validate-only, another starting directory, sentinel Git/Make environment, and
-failed observer writes. A pipe handshake holds a gate until the test has read
+failed observer writes. Read-only stderr covers descriptor errors; a separate
+closed-reader stderr pipe covers SIGPIPE with quiet successful gates and a
+distinctive gate failure. That regression compares candidate exit, stdout and
+recorded calls against a fixed verbatim original runner from base
+`0372a01fc587b3ab092b7d0bf9deea1c25a84e70`, embedded in the fixture rather than
+derived by stripping candidate markers or retrieved using Git at runtime.
+A pipe handshake holds a gate until the test has read
 its start boundary; no sleep establishes ordering. A separate interruption case
 signals only a fixture-owned process group and checks for no false success.
 This does not qualify production descendant cleanup, real scanner scope,

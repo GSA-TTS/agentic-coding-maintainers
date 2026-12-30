@@ -55,6 +55,63 @@ SENTINELS = {
 PASS = b"strict checks: PASS\n"
 INPUT = b"abcde"
 
+# Fixed verbatim scripts/strict-check.sh from the admitted original base
+# 0372a01fc587b3ab092b7d0bf9deea1c25a84e70 (52 lines). Never derive this oracle
+# by stripping candidate markers or invoke Git to obtain executable fixture code.
+ORIGINAL_RUNNER = r'''#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+require_version() {
+  local tool="$1" actual="$2" expected
+  if ! expected="$(python3 -I -B -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' \
+    "${STRICT_CHECK_PIN_FILE:-tools/precommit-versions.json}" "$tool")"; then
+    printf 'UNVERIFIED: %s pin could not be read\n' "$tool" >&2
+    exit 3
+  fi
+  [[ -n "$actual" && -n "$expected" && "$expected" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+    printf 'UNVERIFIED: %s version measurement or pinned value is empty/malformed\n' "$tool" >&2
+    exit 3
+  }
+  [[ "$actual" == "$expected" ]] || {
+    printf 'ERROR: %s version %s; expected %s\n' "$tool" "$actual" "$expected" >&2
+    exit 3
+  }
+}
+
+if [[ "${STRICT_CHECK_VALIDATE_ONLY:-}" == 1 ]]; then
+  # Test-only entry: exercise the same version guard without invoking local
+  # scanners or external services. Never used by the pre-commit hook.
+  [[ $# -eq 2 ]] || { echo 'UNVERIFIED: version test needs tool and actual value' >&2; exit 3; }
+  require_version "$1" "$2"
+  exit 0
+fi
+
+for tool in pre-commit ruff pyright bandit shellcheck gitleaks trivy actionlint zizmor; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: missing required tool: $tool" >&2; exit 3; }
+done
+
+require_version pre-commit "$(pre-commit --version | awk '{print $2}')"
+require_version ruff "$(ruff --version | awk '{print $2}')"
+require_version pyright "$(pyright --version | awk '{print $2}')"
+require_version bandit "$(bandit --version | awk 'NR==1{print $2}')"
+require_version shellcheck "$(shellcheck --version | awk '/^version:/{print $2}')"
+require_version gitleaks "$(gitleaks version)"
+require_version trivy "$(trivy --version | awk 'NR==1{print $2}')"
+require_version actionlint "$(actionlint --version | awk 'NR==1{print $1}')"
+require_version zizmor "$(zizmor --version | awk '{print $2}')"
+
+make check
+bash scripts/core-quality-check.sh
+gitleaks git . --pre-commit --staged --config .gitleaks.toml --redact --no-banner
+gitleaks git . --config .gitleaks.toml --redact --no-banner
+trivy fs --scanners secret --exit-code 1 --quiet .
+
+echo 'strict checks: PASS'
+'''
+
 STUB = r'''
 import json
 import os
@@ -137,12 +194,12 @@ class StrictProgressTests(unittest.TestCase):
         return [{"name": name, "args": args, "cwd": str(self.root), "env": SENTINELS}
                 for name, args in commands]
 
-    def run_gate(self, extra=None, args=(), stderr=subprocess.PIPE):
+    def run_gate(self, extra=None, args=(), stderr=subprocess.PIPE, runner=None):
         (self.root / "events.jsonl").unlink(missing_ok=True)
         return subprocess.run(
-            [BASH, "--noprofile", "--norc", str(self.runner), *args], cwd=self.cwd,
+            [BASH, "--noprofile", "--norc", str(self.runner if runner is None else runner), *args], cwd=self.cwd,
             env={**self.env, **(extra or {})}, input=INPUT, stdout=subprocess.PIPE,
-            stderr=stderr, timeout=30, check=False,
+            stderr=stderr, timeout=30, check=False, restore_signals=True,
         )
 
     def expected_streams(self, count=5, failed=False):
@@ -206,6 +263,34 @@ class StrictProgressTests(unittest.TestCase):
                 self.assertEqual(result.stdout, self.expected_streams(2 if failed else 5, failed=failed)[0])
                 self.assertEqual(self.events(), self.expected_events(
                     PREFLIGHT + [(name, args) for _, name, args in GATES[:2 if failed else 5]]))
+
+    def test_closed_reader_stderr_matches_original_runner(self):
+        baseline = self.root / "scripts/original-strict-check.sh"
+        baseline.write_text(ORIGINAL_RUNNER, encoding="utf-8")
+        for failed in (False, True):
+            with self.subTest(failed=failed):
+                extra = {"QUIET_STDERR": "1"}
+                if failed:
+                    extra.update(FAIL_GATE="core-quality", FAIL_CODE="37")
+                outcomes = []
+                for runner in (baseline, self.runner):
+                    reader, writer = os.pipe()
+                    # No reader exists before launch: this is SIGPIPE/EPIPE,
+                    # not the EBADF condition covered by read-only stderr.
+                    os.close(reader)
+                    try:
+                        result = self.run_gate(extra, stderr=writer, runner=runner)
+                    finally:
+                        os.close(writer)
+                    outcomes.append((result.returncode, result.stdout, self.events()))
+                expected = (
+                    37 if failed else 0,
+                    self.expected_streams(2 if failed else 5, failed=failed)[0],
+                    self.expected_events(PREFLIGHT + [(name, args) for _, name, args
+                                                     in GATES[:2 if failed else 5]]),
+                )
+                self.assertEqual(outcomes[0], expected, "fixed original baseline")
+                self.assertEqual(outcomes[1], outcomes[0], "candidate changed closed-reader outcome")
 
     def read_ready(self, descriptor):
         self.assertTrue(select.select([descriptor], [], [], 10)[0], "fixture handshake timed out")

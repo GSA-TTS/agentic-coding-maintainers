@@ -45,20 +45,21 @@ require_version zizmor "$(zizmor --version | awk '{print $2}')"
 
 # Best-effort observations only; commands stay direct under errexit. A start
 # without returned-zero is incomplete observation, not a failure diagnosis.
-printf '%s\n' 'strict gate: start make-check' >&2 || :
+# Isolate marker SIGPIPE without changing the runner's or gates' dispositions.
+( printf '%s\n' 'strict gate: start make-check' >&2 ) || :
 make check
-printf '%s\n' 'strict gate: returned-zero make-check' >&2 || :
-printf '%s\n' 'strict gate: start core-quality' >&2 || :
+( printf '%s\n' 'strict gate: returned-zero make-check' >&2 ) || :
+( printf '%s\n' 'strict gate: start core-quality' >&2 ) || :
 bash scripts/core-quality-check.sh
-printf '%s\n' 'strict gate: returned-zero core-quality' >&2 || :
-printf '%s\n' 'strict gate: start gitleaks-staged' >&2 || :
+( printf '%s\n' 'strict gate: returned-zero core-quality' >&2 ) || :
+( printf '%s\n' 'strict gate: start gitleaks-staged' >&2 ) || :
 gitleaks git . --pre-commit --staged --config .gitleaks.toml --redact --no-banner
-printf '%s\n' 'strict gate: returned-zero gitleaks-staged' >&2 || :
-printf '%s\n' 'strict gate: start gitleaks-history' >&2 || :
+( printf '%s\n' 'strict gate: returned-zero gitleaks-staged' >&2 ) || :
+( printf '%s\n' 'strict gate: start gitleaks-history' >&2 ) || :
 gitleaks git . --config .gitleaks.toml --redact --no-banner
-printf '%s\n' 'strict gate: returned-zero gitleaks-history' >&2 || :
-printf '%s\n' 'strict gate: start trivy-filesystem' >&2 || :
+( printf '%s\n' 'strict gate: returned-zero gitleaks-history' >&2 ) || :
+( printf '%s\n' 'strict gate: start trivy-filesystem' >&2 ) || :
 trivy fs --scanners secret --exit-code 1 --quiet .
-printf '%s\n' 'strict gate: returned-zero trivy-filesystem' >&2 || :
+( printf '%s\n' 'strict gate: returned-zero trivy-filesystem' >&2 ) || :
 
 echo 'strict checks: PASS'

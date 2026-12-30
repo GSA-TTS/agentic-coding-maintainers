@@ -189,9 +189,12 @@ class CIPartitionTests(unittest.TestCase):
         strict = (ROOT / "scripts/strict-check.sh").read_text(encoding="utf-8")
         # Literal observations may separate the commands, but must not wrap,
         # reorder, duplicate or change any of the five direct foreground gates.
-        execution = strict.splitlines()[strict.splitlines().index("make check"):]
-        self.assertEqual([line for line in execution
-                          if line and not line.startswith("printf '%s\\n' 'strict gate: ")], [
+        gate_ids = ["make-check", "core-quality", "gitleaks-staged", "gitleaks-history", "trivy-filesystem"]
+        observations = [f"( printf '%s\\n' 'strict gate: {kind} {gate}' >&2 ) || :"
+                        for gate in gate_ids for kind in ("start", "returned-zero")]
+        execution = strict.splitlines()[strict.splitlines().index(observations[0]):]
+        self.assertEqual([line for line in execution if line in observations], observations)
+        self.assertEqual([line for line in execution if line and line not in observations], [
             "make check",
             "bash scripts/core-quality-check.sh",
             "gitleaks git . --pre-commit --staged --config .gitleaks.toml --redact --no-banner",
