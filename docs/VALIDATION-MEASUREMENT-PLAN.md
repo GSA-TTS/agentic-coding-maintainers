@@ -200,3 +200,58 @@ CI and exact-head human merge requirements remain in force.
 Validation of this document so far: static source inspection and recipe counting
 only. No benchmark, concurrent candidate execution or runtime qualification was
 performed. AI-assisted planning with OpenCode; historical observations are labeled.
+
+## 8. Implemented first slice: strict gate boundaries
+
+The strict-boundary slice narrows the initial implementation to progress only;
+timing and the broader measurement/qualification design above remain deferred.
+The historical inventory pin and line references in section 1 are retained, not
+relabelled as current measurements. This slice adds one recipe,
+`python3 -I -B tests/strict-progress-test.py`, to `test-rest`, bringing remaining
+test recipes from 73 to 74 (foreground remains two). The independent partition
+inventory registers that recipe once. No partition or concurrency changes occur.
+
+After the unchanged tool/version preflight, `scripts/strict-check.sh` emits fixed
+stderr lines around each of its five original direct foreground commands:
+
+```text
+strict gate: start <gate-id>
+strict gate: returned-zero <gate-id>
+```
+
+The ordered IDs are `make-check`, `core-quality`, `gitleaks-staged`,
+`gitleaks-history`, and `trivy-filesystem`. Each ID is a literal in the script;
+no command output, input metadata or environment value is interpolated. Writes
+are best effort and cannot replace the gate's exit status. Commands, arguments,
+order, repository-root selection, inherited environment, stdin/stdout/stderr,
+index/history selection, `set -euo pipefail`, and the final `strict checks: PASS`
+remain unchanged. There is no conditional command wrapper, failure trap or
+failure-summary inference. Validate-only and preflight failures emit no gate
+boundaries. A start without returned-zero is **incomplete observation**, not a
+diagnosis of failure, timeout or cancellation. Returned-zero records only that
+command's zero exit, not independent validation of its findings or cleanup.
+
+Granularity is intentionally coarse: `make check` and core quality each expose
+one outer boundary, not per-test/analyzer progress. Direct invocation can expose
+these lines before a gate finishes; standard pre-commit buffers hook output, so
+this is **not a live hook display**. No heartbeat, elapsed time, JSONL journal,
+output capture/cap, retry, scheduler, process/session change, skip or reusable
+receipt is added to the runner. Markers are not durable or authenticated evidence.
+
+The new guest-only fixture copies the actual strict script into a synthetic root
+with fixed pins and a closed PATH. Recording make, core and scanner replacements
+prevent recursive execution of the real suite. Independently specified argv and
+order expectations cover all five gates and version probes; byte-level stream
+assertions include stdin consumption, stdout and stderr. Distinct failure codes
+test every gate's stop boundary. Fixtures also cover missing/mismatched tools,
+validate-only, another starting directory, sentinel Git/Make environment, and
+failed observer writes. A pipe handshake holds a gate until the test has read
+its start boundary; no sleep establishes ordering. A separate interruption case
+signals only a fixture-owned process group and checks for no false success.
+This does not qualify production descendant cleanup, real scanner scope,
+actual Git index/history contents, resource budgets or pre-commit presentation.
+Those require separate sandbox validation and, where applicable, qualification.
+
+Implementation evidence at authoring is source inspection only. The primary
+orchestrator must record targeted/full guest checks and fixed-head review before
+claiming validation; no benchmark or timing/speedup result is claimed here.
