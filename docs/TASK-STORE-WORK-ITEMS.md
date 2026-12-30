@@ -12,6 +12,22 @@ delta_head: 55c1721250f0c8c1b20c057e1791f21f99bc4244
 
 ## 1. Purpose and status
 
+### Consumer/source supplement checkpoint — 2026-12-30 UTC
+
+The [consumer and fixture source supplement](TASK-STORE-CONSUMER-REFRESH.md)
+consolidates the bounded S/R/G audits at the D8 baseline
+`0c548c4f0dcdf272d0f6fabf25fd64519049ce7d`, corroborating named contracts and
+fixture distinctions by reads at `0372a01fc587b3ab092b7d0bf9deea1c25a84e70`.
+It records physical, in-memory and transitive effects across all workflows,
+historical corrections, positive compatibility inputs and discriminating versus
+non-discriminating fixtures. Its read manifest is not a complete intervening Git
+diff, consumer census or passing runtime result. No fixtures were implemented.
+D1 planning acceptance and D8's baseline/refresh directions remain as recorded;
+implementation adoption and interface selection remain deferred/provisional.
+**W0 remains incomplete; W1 is not admitted.** Historical rows, statuses, pins,
+dependencies and checkpoints below are unchanged. This adds no native/runtime,
+backend, grant or pilot activation and does not release retained UNKNOWN evidence.
+
 ### Decision/evidence checkpoint — 2026-12-29 UTC
 
 The [W0 decision/evidence checkpoint](TASK-STORE-W0-DECISION-EVIDENCE.md)
