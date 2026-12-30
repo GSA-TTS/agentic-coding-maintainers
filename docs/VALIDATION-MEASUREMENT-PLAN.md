@@ -1,9 +1,12 @@
 # Validation throughput: inventory and measurement plan
 
 Proposed first planning slice for [#205](https://github.com/GSA-TTS/agentic-coding-maintainers/issues/205),
-under #190 and its execution/qualification owners #195/#197. Source inspected at
-`938077298a08e253f582c68637960db65a2a7df6`. No scheduler, hook, timeout, resource
-allocation or active concurrency policy changes are made by this document.
+under #190 and its execution/qualification owners #195/#197. Source inventory
+refreshed on 2026-12-30 UTC from the integrated worktree supplied by the orchestrator
+at main revision `52e75568e6f9af4ba49c448fda4f5d5b29d9e439`.
+No scheduler, hook, timeout, resource allocation or active concurrency policy
+changes are made by this document. Approval is to deliver the plan, not to
+activate a benchmark or parallelism.
 Keep the current serial heavy-validation default until a profile is qualified
 and explicitly approved. Re-pin this inventory before implementation.
 
@@ -15,21 +18,28 @@ mean recipe counts are not process or resource bounds.
 
 | Stage | Authoritative source at the pin | Inventory and dependencies |
 | --- | --- | --- |
-| Syntax | `Makefile:112–116` | Four recipe lines: one fixed `sh -n`, shell-file enumeration, Python AST compilation, JSON decoding. Prerequisite of both test partitions. |
-| Foreground | `Makefile:10–12` | Two commands: foreground handoff and delivery suites. |
-| Remaining tests | `Makefile:14–85` | 71 ordered commands; exact names/order remain in Makefile and `tests/ci-partition-test.py`. Do not maintain another hand-edited test list. |
-| Integrity/static | `Makefile:119–124` | Five recipe lines: canonical skill inventory comparison, ShellCheck, forbidden paths, narrow token grep, final success marker. Four actual gates; the marker is not a check. Runs after selected tests. |
-| Strict tool versions | `scripts/strict-check.sh:32–44` | Presence and exact-version checks for nine tools against `tools/precommit-versions.json`. |
-| Strict execution | `scripts/strict-check.sh:46–50` | `make check`, core quality, staged Gitleaks, history Gitleaks, filesystem Trivy. Each has its own input contract. |
-| File hooks | `.pre-commit-config.yaml` | Eight pinned generic hooks plus the always-run strict hook. Selection differs for all-files, staged files, merge-conflict and push invocations. |
+| Syntax | `Makefile:114–118` | Four recipe lines at 115–118: one fixed `sh -n`, shell-file enumeration, Python AST compilation, JSON decoding. Prerequisite of both test partitions. |
+| Foreground | `Makefile:10–12` | Two recipe commands at 11–12: foreground handoff and delivery suites. |
+| Remaining tests | `Makefile:14–87` | 73 ordered recipe commands at 15–87; exact names/order remain in Makefile, checked against the explicit inventory and insertions in `tests/ci-partition-test.py:24–111,132–153`. Do not maintain another hand-edited test list. |
+| Integrity/static | `Makefile:121–126` | Five recipe lines at 122–126: canonical skill inventory comparison, conditional ShellCheck, forbidden paths, narrow token grep, final success marker. Four gate recipes; ShellCheck can report SKIP if absent, and the marker is not a check. Runs after selected tests via recursive Make at 107–111. |
+| Strict tool versions | `scripts/strict-check.sh:32–44`; `tools/precommit-versions.json:2–11` | Presence and nine exact-version checks for nine tools; the JSON also pins the generic hook revision. |
+| Strict execution | `scripts/strict-check.sh:46–52` | Five top-level gate commands at 46–50: `make check`, core quality, staged Gitleaks, history Gitleaks, filesystem Trivy. Line 52 is only a success marker. Each gate has its own input contract. |
+| Core quality | `scripts/core-quality-check.sh:4–21` | Six tool invocations at 10–13,18–19: Ruff, Pyright, Bandit, ShellCheck, actionlint and offline zizmor. Roots, tracked-file enumeration and workflow globs differ; line 21 is only a success marker. |
+| File hooks | `.pre-commit-config.yaml:2–20` | Eight generic hooks at 5–12 pinned by revision at 3, plus one local strict hook at 15–20 (`always_run`, no filename arguments). Selection differs for all-files, staged files, merge-conflict and push invocations. |
 | Managed host hook | Consumer installation, outside repository | Actual installed hook separately scans staged/pushed content and invokes the repository suite. Inventory it by digest before measuring; repository edits cannot silently replace its policy. |
-| Hosted CI | `.github/workflows/ci.yml:17–90` | Separate foreground and remaining-check jobs, each with its own checkout; an always-run aggregate accepts only two successful jobs. Hosted secrets scan is directory Gitleaks, not the complete local staged/history/Trivy sequence. |
+| Hosted CI | `.github/workflows/ci.yml:17–90` | Two validation jobs at 17–71, each with its own checkout: foreground runs `make test-foreground` at 31; remaining runs `make check-rest`, core quality and directory Gitleaks at 53,55,71, after pinned tool installation. One always-run aggregate at 73–90 accepts only two successful jobs. Hosted scanning is not the complete local staged/history/Trivy sequence. |
 
 The existing local `.NOTPARALLEL: test` protects one shared checkout. Hosted
 parallelism does not prove that local suites are safe to run concurrently.
-`make -n` is not required for this inventory: static parsing counted 2/71/4/5
-recipe lines without executing Make or candidate code. A future inventory
-capture must retain exact source bytes and identify variable/recursive commands.
+Method: read the full draft and the seven repository sources named in the table
+as line-numbered text; manually count contiguous Make recipe lines (2 foreground,
+73 remaining, 4 syntax, 5 static) and inspect the partition fixture's explicit
+inventory and insertion logic. No parser, Make (including `make -n`), test, import
+or candidate code was executed. The fixture source is an inventory cross-check,
+not a passing test result. The revision binding is supplied by the orchestrator;
+this static refresh did not independently query Git or GitHub. A future inventory
+capture must retain exact source bytes and identify variable/recursive commands,
+including `$(MAKE)` at `Makefile:108,111`; line counts do not expand those commands.
 
 ## 2. Inputs and isolation
 
@@ -59,6 +69,9 @@ reservation seam; initial measurement uses a fixed reviewed operation envelope.
 
 ## 3. What existing timings establish
 
+The following observations are retained from the earlier draft; their underlying
+logs were not re-read during this source-only refresh.
+
 Retained local validation logs show that full checks are repeated by current
 validation/commit/push policy. A recorded hosted run, `43958299851`, had roughly
 5m33 foreground, 10m22 remaining tests and about 11 minutes elapsed under separate
@@ -79,13 +92,17 @@ invocations. Do not report this arithmetic as a measured speedup.
 
 ## 4. Predeclared qualification experiment
 
-First compare **serial** against **at most two concurrent existing partitions**.
+After measurement/progress capture and separate experiment approval, first compare
+**serial** against **at most two concurrent existing partitions**.
 No finer sharding, adaptive scheduler, new VM allocation or receipt reuse in this
 experiment. Run in one independently justified profile with declared aggregate
 CPU/memory/process/storage/output/time budgets and fixed tool/source identities.
 Failure to establish headroom means no launch, not an unlimited fallback.
 
-The following thresholds are proposed acceptance targets, not activated defaults:
+The following thresholds are proposed acceptance targets, not activated defaults.
+Numerical runtime/resource ceilings, host/guest pressure thresholds, freshness
+windows and control-plane response budgets remain unresolved; all must be
+predeclared for the selected profile before any experiment, not tuned afterward:
 
 1. Freeze candidate, serial baseline, workload inventory and isolated environment.
    Measure total invocation wall time, per-stage time, CPU time, peak attributable
@@ -107,7 +124,8 @@ The following thresholds are proposed acceptance targets, not activated defaults
    increased resource-time cost; faster elapsed time alone is not sufficient.
 6. If any target fails, preserve serial operation, report the unqualified profile,
    and diagnose before another bounded experiment. Passing an experiment does not
-   activate parallel hooks or change ordinary 6/2 worker limits.
+    activate parallel hooks or change the limits of six active workers and two
+    implementation lanes, or the serial heavy-validation default.
 
 Headroom evidence must be interval-based and cover host and guest CPU pressure,
 memory pressure and swap rates, storage and uncontrolled external workload.
@@ -162,12 +180,16 @@ Do not kill unrelated host tasks to achieve a benchmark result.
 
 ## 7. Delivery and authority
 
-First implementation: bounded inventory/progress and timing capture integrated
-with the existing runner, with synthetic fixtures for exact coverage/input binding.
+Proposed first implementation: minimal bounded inventory/progress and timing
+capture integrated with the existing runner, with synthetic fixtures for exact
+coverage/input binding.
 Then an opt-in two-partition experiment after independent review of the selected
 isolation/resource profile. Actual hook scheduling follows only qualified evidence
-and explicit policy/rollout approval. Reconcile Makefile/strict-check owners before
-edits; #199 currently owns test-registration changes. No parallel writer takeover.
+and explicit policy/rollout approval. The task's integration context records #199's
+test-registration work as delivered by merged #208, not an active ownership
+reservation. Reconcile current Makefile/strict-check ownership before any future
+edits; this historical status is not a live GitHub verification or permission to
+take over another writer's scope.
 
 Receipt reuse across validation/commit/push is a separate policy and implementation
 decision under #205. Current hooks remain mandatory even when they repeat an

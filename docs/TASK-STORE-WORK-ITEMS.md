@@ -12,6 +12,32 @@ delta_head: 55c1721250f0c8c1b20c057e1791f21f99bc4244
 
 ## 1. Purpose and status
 
+### Decision/evidence checkpoint — 2026-12-29 UTC
+
+The [W0 decision/evidence checkpoint](TASK-STORE-W0-DECISION-EVIDENCE.md)
+records actual bounded read ranges at
+`0c548c4f0dcdf272d0f6fabf25fd64519049ce7d` and records the operator's explicit
+2026-12-29 D1/D8 decisions: accept the inventory and supplements as the W0 planning
+basis, defer implementation adoption, complete the remaining review at that
+baseline, reconcile competing work and refresh relevant changes before
+implementation, keeping interface selection provisional. These decisions do not
+adopt the other D2–D10 implementation choices. The checkpoint retains the A3,
+consumer/citation and W6/W7 evidence gaps; prior analyst document reads are not
+retroactive or exhaustive completion. **W0 is not complete; W1 is not admitted.**
+All historical checkpoints, pins, rows, statuses and dependencies below remain
+unchanged; no runtime, native/backend or grant activation is inferred.
+
+### Native/manual source checkpoint — 2026-11-19 UTC
+
+The [native/manual delta](TASK-STORE-NATIVE-DELTA.md) records bounded static
+findings from `5b137bade94121e63ba6a80284e6ee03d11ced4f` through
+`c731688d2439e051ea08692901c613bf2a3f195a`: dual native gates, unequal reader
+guards, reverse leases, manual envelope versions, transitive loads and manifest
+effects. Its D1–D10 entries are recommendations, not adopted decisions. It is
+partial W0/A3 evidence, not their completion; exhaustive consumer/citation and
+refusal-test coverage and live reconciliation remain outstanding. Preserve all
+historical checkpoints, pins and W0–W7/A1–A3 rows below without status changes.
+
 ### Alignment checkpoint — 2026-11-19 UTC
 
 The [portable-work roadmap](PORTABLE-WORK-ROADMAP.md) reconciles this tracker
