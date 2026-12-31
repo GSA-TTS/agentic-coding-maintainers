@@ -44,13 +44,18 @@ and `make test-rest` run that pass before behavioral tests, including with
 `make -j`. Full checks still require the behavioral suites and post-test
 integrity/security checks.
 
-Every merge requires explicit human approval bound to the exact PR head,
+Every merge requires an explicit human decision and an exact-head evaluation of
 repository/PR identity, base, method and policy revision before the agent submits
-the normal guarded merge. Follow the [scoped autonomy contract](docs/SCOPED-AUTONOMY.md);
+the normal guarded merge. Default authority is per-head approval; only the adopted
+bounded solo-maintainer standing-decision exception may avoid repeated prompts.
+Policy amendments still need exact-head approval and cannot self-activate.
+Follow the [scoped autonomy contract](docs/SCOPED-AUTONOMY.md);
 it supersedes the former solo-agent-review-only merge exception and does not
 activate a standing grant. Obtain independent fixed-head QA/security evidence,
 green required CI, a current branch and resolved threads. Changed heads require
-a new human decision. Closing keywords in PR, commit or final squash text need
+a new evaluation and review/check evidence, plus a new human decision unless the
+adopted standing exception still covers the changed head. Closing keywords in PR,
+commit or final squash text need
 separate authorization for every affected issue; use neutral references otherwise.
 GitHub requires zero approving reviews in this temporary phase; agent review is
 evidence, not human approval. Restore at

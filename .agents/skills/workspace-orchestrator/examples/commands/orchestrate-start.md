@@ -92,7 +92,11 @@ Operator scope and steering: $ARGUMENTS
     before any authorized remote action and observe its result.
     For every merge, retain an explicit human decision binding approver identity,
     repository/PR identity, exact head SHA, base, method and policy revision.
-    Changed heads invalidate it; agent booleans and green CI cannot self-authorize.
+    An adopted consumer policy may permit a bounded explicit standing human
+    decision; verify and retain its coverage instead of repeating prompts. This
+    command grants no exception. Changed heads invalidate prior evaluations and
+    per-head decisions; standing coverage requires renewed review/checks. Agent
+    booleans and green CI cannot self-authorize.
     The agent submits only the approved normal SHA-guarded merge after all current
     gates pass. Auto-merge enablement and queue admission need explicit human
     decisions too. Issue/PR closure requires separate authority; inspect closing

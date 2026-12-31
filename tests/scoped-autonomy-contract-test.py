@@ -98,6 +98,23 @@ class ScopedAutonomyContractTests(unittest.TestCase):
             del changed[group]
             self.assertNotEqual(set(changed), GROUPS | {"fixture_kind"})
 
+    def test_standing_human_decision_scenario_references(self):
+        # Authored documentation examples only; no authority evaluator or live
+        # merge behavior is simulated by these reference checks.
+        cases = json.loads((FIXTURES / "standing-decision-scenarios.json").read_text())
+        expected = {"not-adopted", "covered-head", "wrong-scope", "changed-head",
+                    "revoked", "restart", "missing-gates", "unknown-result",
+                    "closure", "self-adoption"}
+        self.assertEqual(len(cases), len(expected))
+        self.assertEqual({case["id"] for case in cases}, expected)
+        for case in cases:
+            self.assertEqual(set(case), {"id", "action", "given", "expect", "section", "rule"})
+            self.assertTrue(all(isinstance(value, str) and value for value in case.values()))
+        self.assertEqual(scenario_reference_errors(POLICY.read_text(), cases), set())
+        changed = copy.deepcopy(cases)
+        changed[0]["rule"] = "An agent may activate itself"
+        self.assertEqual(scenario_reference_errors(POLICY.read_text(), changed), {"not-adopted"})
+
     def test_local_entrypoints_link_single_policy(self):
         for relative in ("AGENTS.md", "CONTRIBUTING.md", "docs/HUMAN-REVIEWED-DELIVERY.md",
                          "docs/CLAIM-PUBLISHER-PROTOCOL.md", "docs/PR-DESCRIPTIONS.md",
