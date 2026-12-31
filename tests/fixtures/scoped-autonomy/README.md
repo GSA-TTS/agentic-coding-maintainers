@@ -14,3 +14,9 @@ changed classes, broken rule references and missing grant groups must be detecte
 It neither authenticates approvals nor proves budgets, revocation, race handling,
 TTY interaction or remote refusal. The actual future executor must test those
 behaviors in independent isolation before each endpoint is enabled.
+
+`standing-decision-scenarios.json` separately records the proposed solo objective
+exception's coverage, revocation, restart, changed-head, missing-gate and recovery
+expectations. These reference checks do not execute a merge policy or prove a
+standing instruction authentic. Default `merge = HUMAN` and the original cases
+remain; a covered standing decision is human authority, not an executor grant.

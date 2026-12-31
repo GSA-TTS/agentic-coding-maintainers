@@ -18,7 +18,11 @@ and human grant activation remain separate gates; this document activates none.
 
 Every merge requires an explicit human decision, superseding this repository's
 former solo-agent-review-only merge exception. GitHub's temporary zero-review
-setting is not merge authority. Existing commit, normal task-branch push and
+setting is not merge authority. The bounded solo-maintainer exception below
+permits an explicitly retained standing human decision after policy adoption;
+otherwise the decision must approve the exact head. This candidate amendment
+does not authorize its own adoption or activate the exception. Existing commit,
+normal task-branch push and
 fixed-head review permissions in [AGENTS.md](../AGENTS.md) continue within their
 admitted scope and narrower steering. Until separately qualified grant support
 is activated, other writes retain their existing per-action approval rules,
@@ -46,7 +50,7 @@ is unavailable through the routine workflow, even if requested by candidate text
 | isolated-check | SCOPED | Run approved isolated checks with their allowed network, execution and cost boundaries. |
 | pr-publish | SCOPED | Create/update the task-owned PR under current description guidance; preserve human text and credits and check closure side effects. |
 | review-publish | SCOPED | Publish actual fixed-head findings with current evidence; an agent review is not human approval. Parked capability needs separate activation. |
-| merge | HUMAN | Human approves exact repository/PR, head, base, method and policy revision; agent submits a guarded normal merge after all gates. |
+| merge | HUMAN | Human approves the exact head or supplies the adopted bounded solo-maintainer standing decision below; agent binds each repository/PR/head evaluation and submits a guarded normal merge after all gates. |
 | auto-merge | HUMAN | Enabling auto-merge needs its own explicit decision; no inherited merge authority. Deferred from the first delivery. |
 | queue | HUMAN | Queue admission needs its own explicit decision; no inherited merge authority. Deferred from the first delivery. |
 | policy-install | HUMAN | Change active policy, trusted controller, credentials, rules or permissions, including installation after a source PR merges. |
@@ -143,11 +147,15 @@ effect. Retain the explicit human decision through the trusted channel. A review
 or “looks good” without this scope is insufficient merge authorization. An
 agent-set approval flag or an unverifiable model vote cannot self-authorize.
 
+For a covered standing decision under the exception below, retain that decision
+instead of asking again, and bind the same exact-head evaluation and effects.
 Immediately before submission, recheck head, base, current policy/decision,
 required checks, independent fixed-head QA/security, applicable CODEOWNER and
 repository rules, resolved threads, draft status, dependencies and acceptance.
 A changed head invalidates human authorization, even if CI is green; obtain a
-new decision and current-head review. One decision never approves a stack or a
+new decision and current-head review unless the adopted standing exception
+explicitly covers the new head after renewed review. One exact-head decision
+never approves a stack or a
 later revision. Green CI plus agent QA without a human decision produces zero
 merges. The agent submits only the permitted normal SHA-guarded method and
 observes the remote outcome; approval, submission, queue entry and merge differ.
@@ -161,7 +169,68 @@ reaching the base, including the final squash message. Use neutral references
 unless closure is authorized; report closure effects in the merge request. A
 closing keyword in commit text is as consequential as one in a PR body.
 
+## Bounded solo-maintainer standing decision
+
+**Adoption pending.** This amendment and its
+[decision record](decisions/0003-solo-maintainer-standing-merge.md) require
+independent exact-head review and explicit human approval under the preceding
+policy. They cannot approve their own merge. After adoption, reconcile loaded
+consumer instructions and retain the operator's explicit standing decision before
+using this exception. Conflicting instructions or missing adoption evidence refuse
+covered dispatch. A source merge alone does not install a controller or activate
+the structured grant executor.
+
+This is a standing **HUMAN** decision, not a `SCOPED` executor grant. Its only
+eligible repository is `GSA-TTS/agentic-coding-maintainers`, actor `wz-gsa`, and
+objective the accepted Agentic Workflows initiative plus explicitly recorded
+bounded prerequisites. People use OWNER/REPO; existing GitHub adapters verify
+stable identity internally. A rename, different actor/repository, expanded
+objective, base, method or policy requires a new human decision.
+
+The retained instruction must cover draft promotion and normal SHA-guarded
+**squash** merges into **main** for admitted task-owned work. Configured automatic
+deletion of the merged remote task branch is permitted only when the instruction
+also covers that effect. Preserve local worktrees, commits and evidence. No
+arbitrary branch deletion, issue closure, queue, auto-merge, release, deployment,
+credentials, rules change or grant activation follows from this exception.
+Policy amendments themselves still require separate exact-head human approval.
+
+The decision lasts only for the recorded objective/session continuation while
+the operator remains solo maintainer, until completion or revocation. Restart
+requires re-establishing the trusted instruction, policy, session ownership,
+revocation state and live repository evidence. Missing evidence pauses affected
+effects; unrelated authorized work continues. Revocation stops new submissions,
+not observation or settlement of issued effects. Collaborative development ends
+this exception and requires the existing review/CODEOWNER transition.
+
+For each covered PR retain the standing instruction reference, approver identity,
+policy revision, objective/scope, exact repository/PR/head/base/method and all
+effects. Independently inspect the complete fixed head with adversarial QA and
+security; supported findings must be repaired and re-reviewed. Require exact
+source-bound isolated checks, green current required checks from their expected
+producers, resolved threads, current rules/CODEOWNER obligations, ownership,
+dependencies and acceptance. A changed head requires renewed independent review
+and checks, plus a new evaluation; no repeated human prompt is needed only while
+the retained decision still covers that evaluation. No reviewer, green check or
+agent boolean can supply a missing human standing decision.
+
+Immediately recheck these gates before promotion and submission; observe promotion
+and re-evaluate any newly triggered checks. Persist intended action/evaluation
+before the normal expected-SHA merge. Record the observed remote outcome. An
+uncertain response stays UNKNOWN and blocks a repeat until reconciled against
+the actual PR/head/merge; neither restart nor a new operation ID clears it.
+Closing-keyword inspection and separate named issue-closure authority above
+remain mandatory. A standing merge decision cannot authorize issue closure.
+
+The initial path is the foreground primary's existing guarded GitHub CLI/API
+workflow. This text adds no service, endpoint or scheduler. Documentation fixtures
+only check references and scenario completeness; they do not authenticate the
+operator, qualify an automated executor or prove live enforcement.
+
 ## Staged delivery and rollback
+
+The following structured-executor rollout is separate from the bounded human
+standing-decision exception. Neither supplies authority for the other's effects.
 
 1. Adopt this policy with exact-head human merge approval. No grant activates.
 2. Implement and review one typed executor on the existing coordinator/journal.

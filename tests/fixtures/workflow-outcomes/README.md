@@ -75,8 +75,9 @@ python3 -I -B tests/workflow-outcomes-test.py
 ```
 
 The test is stdlib-only and read-only. Python isolation flags are required but
-are not themselves a sandbox. Shared gate integration and full repository checks
-belong to the primary. No live workflow, replacement, review, export, or model
+are not themselves a sandbox. The suite is registered once in `test-rest` with an
+independent partition expectation. Full repository checks belong to the primary.
+No live workflow, replacement, review, export, or model
 trial has been run by these fixtures. Independent label review remains required.
 Authors/reviewers can see these public keys: no uncontaminated benchmark or
 comparison claim is justified. Use a fresh holdout for any later comparison.

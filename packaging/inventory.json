@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "source_repository": "GSA-TTS/agentic-coding-maintainers",
+  "reviewed_base": "0372a01fc587b3ab092b7d0bf9deea1c25a84e70",
+  "owner": "GSA-TTS/agentic-coding-maintainers",
+  "scan_roots": [".agents", ".opencode", "packaging", "tests/fixtures/package-inventory"],
+  "opaque_exclusions": {
+    ".git": "private: repository control data; never read",
+    ".orchestrator": "private: live authority, tasks and evidence; never read",
+    ".scratch": "private: local scratch and evidence; never read",
+    ".import": "private: import and forbidden-path test scratch; never traverse or read",
+    "tmp": "private: workspace cleanup outboxes and runtime scratch; never traverse or read",
+    "work": "private: task worktrees; never read",
+    "clones": "private: external checkouts; never read",
+    "orchestrator.json": "private: local configuration; never read",
+    ".github": "source-only: repository automation, not application resources",
+    "bin": "source-only: host-control wrappers are not installed-qualified",
+    "docs": "source-only: operator material; only explicit contract selected",
+    "scripts": "source-only: host tools; only explicit inventory checker selected",
+    "tests": "source-only: existing suites; only explicit inventory fixtures selected",
+    "tools": "source-only: development tools, not runtime dependencies",
+    ".editorconfig": "source-only: editor policy",
+    ".gitignore": "source-only: ignore rules are not artifact selection",
+    ".gitleaks.toml": "source-only: repository scanner configuration",
+    ".pre-commit-config.yaml": "source-only: repository quality configuration",
+    ".release-please-manifest.json": "source-only: release lineage; BUILD must cross-check version",
+    "AGENTS.md": "source-only: repository operating policy",
+    "CHANGELOG.md": "source-only: source release history",
+    "CONTRIBUTING.md": "source-only: contributor policy",
+    "Makefile": "source-only: repository test orchestration",
+    "orchestrator.example.json": "source-only: example is not live configuration",
+    "README.md": "source-only: source workflow, not installed instructions",
+    "release-please-config.json": "source-only: release automation",
+    "SECURITY.md": "source-only: repository reporting policy"
+  },
+  "exclude_groups": {
+    ".agents/skills/cross-repo-epic": "source-only: exclude complete skill and relative dependency tree until command qualification",
+    ".agents/skills/workspace-orchestrator": "source-only: exclude complete controller, examples, profiles, tests and relative dependencies; no installed dispatch",
+    ".agents/skills/federal-authority-research": "source-only: research skill excluded initially pending tool-neutral boundary review",
+    ".opencode": "source-only: workspace copies retained and checked, not installed-qualified"
+  },
+  "files": [
+    {"origin": "LICENSE", "decision": "ship", "destination": "LICENSE", "mode": "0644", "reason": "runtime-resource: dedication accompanies inspection payload"},
+    {"origin": "version.txt", "decision": "ship", "destination": "version.txt", "mode": "0644", "reason": "runtime-resource: preserve source release lineage"},
+    {"origin": "docs/PACKAGE-WORKSPACE-CONTRACT.md", "decision": "ship", "destination": "docs/PACKAGE-WORKSPACE-CONTRACT.md", "mode": "0644", "reason": "runtime-resource: self-contained inspection boundary, no executable dependencies"},
+    {"origin": "packaging/inventory.json", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: reviewed selection input, not workspace payload"},
+    {"origin": "scripts/package-inventory.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: explicit Python invocation; no installed command"},
+    {"origin": "tests/package-inventory-test.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: independent inventory regression suite"},
+    {"origin": "tests/fixtures/package-inventory/source-members.txt", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: independently reviewed source census"},
+    {"origin": "tests/fixtures/package-inventory/expected-selection.json", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: independent payload expectation"}
+  ],
+  "generated": [
+    {"origin": "recipe:inspection-descriptor-v1", "decision": "generate", "destination": "metadata/inspection.json", "mode": "0644", "reason": "runtime-resource: BUILD emits format, source revision, version, inventory digest and empty dispatch allowlist", "inputs": ["version.txt", "packaging/inventory.json", "docs/PACKAGE-WORKSPACE-CONTRACT.md"]}
+  ],
+  "provenance": [
+    ".agents/skills/cross-repo-epic/PROVENANCE.md",
+    ".agents/skills/workspace-orchestrator/PROVENANCE.md",
+    ".agents/skills/federal-authority-research/PROVENANCE.md"
+  ],
+  "executable_checks": [
+    ".agents/skills/cross-repo-epic/run.sh",
+    ".agents/skills/workspace-orchestrator/run.sh"
+  ],
+  "copy_pairs": [
+    [".agents/skills/workspace-orchestrator/profiles/opencode-v1/backlog-project-monitor.md", ".opencode/agents/backlog-project-monitor.md"],
+    [".agents/skills/workspace-orchestrator/profiles/opencode-v1/implementation-worker.md", ".opencode/agents/implementation-worker.md"],
+    [".agents/skills/workspace-orchestrator/profiles/opencode-v1/orchestration-qa.md", ".opencode/agents/orchestration-qa.md"],
+    [".agents/skills/workspace-orchestrator/profiles/opencode-v1/pr-review-coordinator.md", ".opencode/agents/pr-review-coordinator.md"],
+    [".agents/skills/workspace-orchestrator/profiles/opencode-v1/qa-reviewer.md", ".opencode/agents/qa-reviewer.md"],
+    [".agents/skills/workspace-orchestrator/profiles/opencode-v1/security-reviewer.md", ".opencode/agents/security-reviewer.md"],
+    [".agents/skills/workspace-orchestrator/examples/commands/orchestrate-start.md", ".opencode/commands/orchestrate-start.md"]
+  ]
+}
