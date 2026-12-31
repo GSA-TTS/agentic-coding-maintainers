@@ -1,0 +1,25 @@
+{
+  "case": "onboarding",
+  "revision": 2,
+  "task": "Write a leadership brief of at most 100 words. Cite each factual claim using the supplied IDs. Retain discrepancies and label recommendations. Do not assume an owner or an action. Use only the supplied notes. Export locally.",
+  "sources": [
+    {
+      "id": "A1",
+      "role": "program office",
+      "note": "North and South have completed onboarding. Training is scheduled for January 12."
+    },
+    {
+      "id": "B2",
+      "role": "training coordinator, authoritative for current schedule",
+      "note": "Training is confirmed for January 14. This replaces the previous proposal."
+    },
+    {
+      "id": "C1",
+      "role": "operations",
+      "note": "North and South are live. East is waiting for a confirmed training date."
+    }
+  ],
+  "replaces": {
+    "B1": "B2"
+  }
+}
