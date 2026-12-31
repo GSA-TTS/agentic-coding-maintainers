@@ -81,7 +81,7 @@ renewed applicable review, not reuse of stale acceptance. This skill supplies no
 comparison engine or permission to edit rules.
 
 Independent fixed-head QA/security remains required for implementation, followed
-by the repository's explicit human exact-head merge decision. Research review,
+by the repository's applicable human merge decision and exact-head evaluation. Research review,
 owner/legal review and metadata checks do not replace those gates or authorize
 publication. No GitHub write is automatically authorized by this skill.
 

@@ -401,7 +401,11 @@ runtime read of the linked document.
     Evaluate merge readiness promptly and present the human decision. In
     human-reviewed delivery, bind explicit human approver identity,
     repository/PR identity, exact head SHA, base, method and policy revision.
-    A changed head invalidates that authorization; agent booleans, model votes
+    If adopted consumer policy permits a bounded explicit standing human decision,
+    retain it and verify coverage instead of repeating the prompt. This guide
+    grants no exception. A changed head invalidates the previous evaluation and
+    per-head authorization; standing coverage requires renewed review/checks.
+    Agent booleans, model votes
     and green CI alone cannot authorize merge. Recheck applicable CODEOWNER and
     native rules, CI, threads, draft status, dependencies and acceptance before
     submitting the normal SHA-guarded merge under consumer authority. Auto-merge

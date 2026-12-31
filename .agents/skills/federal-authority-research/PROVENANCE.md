@@ -27,7 +27,7 @@ The documentation amendment under
 active Nexus discovery, vote and asynchronous-call examples with bounded,
 tool-neutral primary-source research and independent artifact-backed challenge.
 It preserves unresolved disagreement, owner/legal review, manual revision-bound
-impact evidence and independent QA/security plus human exact-head merge gates.
+impact evidence and independent QA/security plus applicable human merge gates.
 No validator, schema, fixture, runtime or exclusion rule is changed. The entire
 skill remains source-only initially; distribution or managed installation needs
 a separate reviewed inclusion decision. This amendment asserts no new research,

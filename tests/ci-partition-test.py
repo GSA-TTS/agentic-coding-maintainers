@@ -101,6 +101,7 @@ bash tests/operating-surface-test.sh
 PARTITION_TEST = "python3 -I -B tests/ci-partition-test.py"
 SYNTAX_TEST = "python3 -I -B tests/syntax-first-test.py"
 CORE_QUALITY_TEST = "python3 -I -B tests/core-quality-check-test.py"
+STRICT_PROGRESS_TEST = "python3 -I -B tests/strict-progress-test.py"
 INVENTORY_TEST = "python3 -I -B tests/task-store-inventory-test.py"
 DUAL_FORMAT_TESTS = [
     "python3 -I -B .agents/skills/workspace-orchestrator/tests/dual-format-core-test.py",
@@ -140,6 +141,7 @@ class CIPartitionTests(unittest.TestCase):
         expected_rest.insert(1, PARTITION_TEST)
         expected_rest.insert(2, SYNTAX_TEST)
         expected_rest.insert(3, CORE_QUALITY_TEST)
+        expected_rest.insert(4, STRICT_PROGRESS_TEST)
         expected_rest.insert(expected_rest.index("python3 -I -B tests/scoped-autonomy-contract-test.py") + 1,
                              INVENTORY_TEST)
         dual_index = expected_rest.index("python3 -I -B tests/cooperative-session-binding-test.py") + 1
@@ -149,7 +151,8 @@ class CIPartitionTests(unittest.TestCase):
         self.assertEqual(rest, syntax + expected_rest)
         self.assertEqual(Counter(FOREGROUND + expected_rest + [PREFLIGHT_SYNTAX]),
                          Counter(ORIGINAL_TESTS + [PARTITION_TEST, SYNTAX_TEST, CORE_QUALITY_TEST, INVENTORY_TEST]
-                                 + DUAL_FORMAT_TESTS + [PORTABLE_WORK_TEST, CAPACITY_PARSER_TEST]))
+                                 + DUAL_FORMAT_TESTS + [PORTABLE_WORK_TEST, CAPACITY_PARSER_TEST,
+                                                        STRICT_PROGRESS_TEST]))
         self.assertEqual(self.dry_run("test"), syntax + FOREGROUND + expected_rest)
 
     def test_syntax_inventory_and_partition_prerequisites(self):
@@ -184,7 +187,21 @@ class CIPartitionTests(unittest.TestCase):
                 self.assertEqual(self.dry_run(check), expected)
                 self.assertIn(f"\n{check}: {tests}\n\t@$(MAKE) --no-print-directory check-static\n", MAKEFILE)
         strict = (ROOT / "scripts/strict-check.sh").read_text(encoding="utf-8")
-        self.assertIn("\nmake check\nbash scripts/core-quality-check.sh\n", strict)
+        # Literal observations may separate the commands, but must not wrap,
+        # reorder, duplicate or change any of the five direct foreground gates.
+        gate_ids = ["make-check", "core-quality", "gitleaks-staged", "gitleaks-history", "trivy-filesystem"]
+        observations = [f"( printf '%s\\n' 'strict gate: {kind} {gate}' >&2 ) || :"
+                        for gate in gate_ids for kind in ("start", "returned-zero")]
+        execution = strict.splitlines()[strict.splitlines().index(observations[0]):]
+        self.assertEqual([line for line in execution if line in observations], observations)
+        self.assertEqual([line for line in execution if line and line not in observations], [
+            "make check",
+            "bash scripts/core-quality-check.sh",
+            "gitleaks git . --pre-commit --staged --config .gitleaks.toml --redact --no-banner",
+            "gitleaks git . --config .gitleaks.toml --redact --no-banner",
+            "trivy fs --scanners secret --exit-code 1 --quiet .",
+            "echo 'strict checks: PASS'",
+        ])
 
     def test_workflow_jobs_and_security_contract(self):
         self.assertEqual(WORKFLOW.split("jobs:\n")[0], textwrap.dedent("""\

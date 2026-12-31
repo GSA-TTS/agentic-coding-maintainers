@@ -243,7 +243,7 @@ dispatch; requested fanout is not capacity proof. Missing reviewers, inaccessibl
 artifacts, stale revisions or unresolved findings remain gaps, not approval.
 Record competing interpretations and the next owner/action instead of voting
 away disagreement. No simulated vote or uninspected summary counts. Independent
-review and explicit human exact-head merge approval remain required; removing
+review, applicable human merge authority and exact-head evaluation remain required; removing
 the vendor gate waives neither.
 
 Planning changes require documentation/link checks, independent source review

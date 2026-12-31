@@ -53,7 +53,7 @@ Metadata and review agreement establish neither law nor fixed-head QA/security.
 
 Offline fixtures and repository checks are required. Independent fixed-head
 QA/security reviews precede a PR. This maintainer repository requires
-explicit human merge approval bound to the exact head under its current policy;
+human merge authority and exact-head evaluation under its current policy;
 the style-management-service solo exception does not apply.
 
 ## Historical first-slice evidence (#112 / #114)
