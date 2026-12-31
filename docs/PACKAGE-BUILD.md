@@ -94,6 +94,24 @@ limits before release qualification. Gzip inflation is bounded; link/hardlink,
 special member, noncanonical path, case/Unicode collision, prefix conflict,
 unexpected mode, hash/provenance mismatch, extra/missing and truncated inputs fail.
 
+Archive preflight checks the bounded physical 512-byte records before tarfile's
+logical iteration. Only canonical ordinary USTAR headers are admitted, using
+stdlib header parsing/checksums and round-trip serialization; owner/group fields
+must be normalized, unused header bytes and file padding must be zero. Physical
+headers are capped at 64, data records by the expanded-byte ceiling, and at least
+two zero terminator records plus entirely zero trailing bytes are required.
+PAX local/global metadata and GNU long-name/link/sparse extensions are refused,
+not silently resolved or omitted from the member count. A backend's PAX *format*
+does not require extension records for this exact short ASCII input closure.
+Actual pinned-backend regression builds must continue to pass this stricter
+physical contract; no extension exception is assumed. Corrupt DEFLATE raises the
+same fixed, redacted refusal as other rejected compressed input, before staging.
+
+Independent artifact member expectations are version templates, filled only from
+matching source version/release-manifest inputs. The actual backend test covers
+both the current version and a matching synthetic patch-version change without
+editing repository release files. Mismatching versions remain refused.
+
 ## Recovery / remaining qualification
 
 Discard only a verified disposable stage or retain its partial state for review;

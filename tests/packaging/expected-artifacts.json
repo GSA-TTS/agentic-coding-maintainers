@@ -17,9 +17,9 @@
     "agentic_workflows/__init__.py", "agentic_workflows/cli.py",
     "agentic_workflows/resources/build-identity.json", "agentic_workflows/resources/manifest.json",
     "agentic_workflows/resources/payload.tar.gz",
-    "gsa_agentic_workflows-0.7.0.dist-info/METADATA", "gsa_agentic_workflows-0.7.0.dist-info/WHEEL",
-    "gsa_agentic_workflows-0.7.0.dist-info/entry_points.txt",
-    "gsa_agentic_workflows-0.7.0.dist-info/licenses/LICENSE",
-    "gsa_agentic_workflows-0.7.0.dist-info/RECORD"
+    "gsa_agentic_workflows-{version}.dist-info/METADATA", "gsa_agentic_workflows-{version}.dist-info/WHEEL",
+    "gsa_agentic_workflows-{version}.dist-info/entry_points.txt",
+    "gsa_agentic_workflows-{version}.dist-info/licenses/LICENSE",
+    "gsa_agentic_workflows-{version}.dist-info/RECORD"
   ]
 }

@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tarfile
 import zipfile
+import zlib
 from email.parser import BytesParser
 from pathlib import Path
 
@@ -50,6 +51,16 @@ def prepared(source):
 
 def binding(files):
     return rules.digest(files[rules.BINDING])
+
+
+def source_version(files):
+    version = files["version.txt"].decode("ascii").strip()
+    assert json.loads(files[".release-please-manifest.json"]) == {".": version}
+    return version
+
+
+def expected_members(kind, files):
+    return [name.format(version=source_version(files)) for name in EXPECTED[kind]]
 
 
 def malicious_tar(members):
@@ -97,6 +108,130 @@ def test_archive_truncation():
     raw = gzip.decompress(data)
     with pytest.raises(rules.Refused):
         rules.read_archive(gzip.compress(raw + raw, mtime=0))
+
+
+@pytest.mark.parametrize("kind", [tarfile.XHDTYPE, tarfile.XGLTYPE, tarfile.GNUTYPE_LONGNAME])
+def test_physical_extension_records_refused(kind):
+    # All three disappear in tarfile's logical member view. The logical file is
+    # innocuous; rejecting it requires inspecting the physical extension header.
+    content = pax_record(b"comment=hidden-metadata\n")
+    if kind == tarfile.GNUTYPE_LONGNAME:
+        content = b"file\0"
+    extension = tarfile.TarInfo("extension")
+    extension.type, extension.size = kind, len(content)
+    raw = (extension.tobuf(format=tarfile.USTAR_FORMAT) + content
+           + b"\0" * (-len(content) % 512) + gzip.decompress(rules.archive({"file": b"x"})))
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as logical:
+        assert [member.name for member in logical] == ["file"]
+    with pytest.raises(rules.Refused, match="nonordinary physical header"):
+        rules.read_archive(gzip.compress(raw, mtime=0))
+
+
+@pytest.mark.parametrize("position", [513, 1023])
+def test_nonzero_physical_file_padding(position):
+    raw = bytearray(gzip.decompress(rules.archive({"file": b"x"})))
+    raw[position] = 65
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as logical:
+        stream = logical.extractfile("file")
+        assert stream is not None and stream.read() == b"x"
+    with pytest.raises(rules.Refused, match="file padding"):
+        rules.read_archive(gzip.compress(raw, mtime=0))
+
+
+def test_nonzero_ignored_header_bytes():
+    raw = bytearray(gzip.decompress(rules.archive({"file": b"x"})))
+    raw[500] = 65  # Unused USTAR header tail; repair checksum to isolate this defect.
+    raw[148:156] = b" " * 8
+    raw[148:156] = f"{sum(raw[:512]):06o}\0 ".encode("ascii")
+    with pytest.raises(rules.Refused, match="noncanonical physical header"):
+        rules.read_archive(gzip.compress(raw, mtime=0))
+
+
+def test_physical_member_count_edges():
+    for count in (rules.MAX_MEMBERS - 1, rules.MAX_MEMBERS, rules.MAX_MEMBERS + 1):
+        data = malicious_tar([(f"file-{i}", tarfile.REGTYPE, 0o644, b"x") for i in range(count)])
+        if count <= rules.MAX_MEMBERS:
+            assert len(rules.read_archive(data)) == count
+        else:
+            with pytest.raises(rules.Refused, match="physical member limit"):
+                rules.read_archive(data)
+
+
+def pax_record(value):
+    size = len(value) + 3
+    while len(str(size).encode() + b" " + value) != size:
+        size = len(str(size).encode() + b" " + value)
+    return str(size).encode() + b" " + value
+
+
+@pytest.mark.parametrize("attack", ["oversized-metadata", "excess-metadata-headers", "normalized-path", "padding"])
+def test_complete_sdist_physical_refusal_before_stage(prepared, tmp_path, attack):
+    release = source_version(prepared)
+    files = {**prepared, "PKG-INFO": (
+        f"Metadata-Version: 2.4\nName: gsa-agentic-workflows\nVersion: {release}\n\n").encode()}
+    prefix = f"gsa_agentic_workflows-{release}/"
+    raw = gzip.decompress(rules.archive({prefix + name: data for name, data in files.items()}))
+    content, count, kind = b"5 x=\n", 1, tarfile.XGLTYPE
+    if attack == "oversized-metadata":
+        content *= rules.MAX_FILE // len(content) + 1
+        assert len(content) > rules.MAX_FILE
+    elif attack == "excess-metadata-headers":
+        count = rules.MAX_MEMBERS + 1
+    elif attack == "normalized-path":
+        # CPython silently strips this trailing slash when applying a PAX path
+        # to an ordinary file. Logical membership/digest validation misses it.
+        content = pax_record(f"path={prefix}{sorted(files)[0]}/\n".encode())
+        kind = tarfile.XHDTYPE
+    extension = tarfile.TarInfo("metadata")
+    extension.type, extension.size = kind, len(content)
+    record = extension.tobuf(format=tarfile.USTAR_FORMAT) + content + b"\0" * (-len(content) % 512)
+    hostile_raw = record * count + raw
+    if attack == "padding":
+        # The first independently sorted selected source is the release manifest.
+        # Keep its bytes/hash intact and alter only ignored alignment padding.
+        end = 512 + len(files[sorted(files)[0]])
+        assert end % 512
+        modified = bytearray(raw)
+        modified[end] = 65
+        hostile_raw = bytes(modified)
+    hostile = gzip.compress(hostile_raw, mtime=0)
+    archive = tmp_path.resolve() / "hostile.tar.gz"
+    archive.write_bytes(hostile)
+    archive.chmod(0o644)
+    stage = tmp_path.resolve() / "not-created"
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", str(ROOT / "scripts/build-workspace-payload.py"),
+         "--sdist", str(archive), "--stage", str(stage), "--expected-binding", binding(prepared)],
+        capture_output=True, text=True, timeout=30, check=False)
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr == "REFUSED: invalid build input or binding\n"
+    assert not stage.exists()
+    reason = "file padding" if attack == "padding" else "nonordinary physical header"
+    with pytest.raises(rules.Refused, match=reason):
+        adapter.sdist_files(hostile, binding(prepared))
+
+
+def test_corrupt_deflate_cli_refused_without_stage(tmp_path):
+    # Valid gzip header; final DEFLATE block uses reserved BTYPE=3. This raises
+    # zlib.error, rather than the existing gzip CRC/truncation exception paths.
+    data = bytes.fromhex("1f8b08000000000002ff") + b"\x07" + b"\0" * 8
+    with pytest.raises(zlib.error):
+        gzip.decompress(data)
+    archive = tmp_path.resolve() / "corrupt.tar.gz"
+    archive.write_bytes(data)
+    archive.chmod(0o644)
+    stage = tmp_path.resolve() / "not-created"
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", str(ROOT / "scripts/build-workspace-payload.py"),
+         "--sdist", str(archive), "--stage", str(stage), "--expected-binding", "a" * 64],
+        capture_output=True, text=True, timeout=30, check=False)
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert result.stderr == "REFUSED: invalid build input or binding\n"
+    assert not stage.exists()
+    with pytest.raises(rules.Refused, match="invalid compressed tar"):
+        rules.read_archive(data)
 
 
 def test_limit_edges(monkeypatch):
@@ -196,28 +331,31 @@ def test_source_unknown_and_generated_fail_closed(source):
 def test_version_and_revision_binding(source):
     with pytest.raises(rules.Refused):
         adapter.source_files(source, "not-a-revision")
-    (source / ".release-please-manifest.json").write_text('{".":"0.0.0"}')
+    current = (source / "version.txt").read_text().strip()
+    major, minor, patch = current.split(".")
+    (source / ".release-please-manifest.json").write_text(
+        json.dumps({".": f"{major}.{minor}.{int(patch) + 1}"}))
     with pytest.raises(rules.Refused):
         adapter.source_files(source, REVISION)
 
 
 def test_payload_manifest_and_revision(prepared):
     payload = rules.read_archive(prepared[rules.RESOURCE + "payload.tar.gz"])
-    assert sorted(payload) == EXPECTED["payload"]
+    assert sorted(payload) == expected_members("payload", prepared)
     manifest = json.loads(prepared[rules.RESOURCE + "manifest.json"])
-    assert [row["path"] for row in manifest["members"]] == EXPECTED["payload"]
+    assert [row["path"] for row in manifest["members"]] == expected_members("payload", prepared)
     for row in manifest["members"]:
         assert row["mode"] == "0644" and row["owned"] is True
         assert row["size"] == len(payload[row["path"]])
         assert row["sha256"] == rules.digest(payload[row["path"]])
         assert row["owner"] == "GSA-TTS/agentic-coding-maintainers"
     identity = json.loads(prepared[rules.BINDING])
-    assert identity["version"] == "0.7.0"
+    assert identity["version"] == source_version(prepared)
     assert identity["source_revision"] == REVISION
     assert identity["git_cleanliness"] == "not-verified-by-builder"
     assert identity["source_revision_basis"] == "caller-trusted-expected-revision"
     assert json.loads(payload["metadata/inspection.json"])["installed_dispatch"] == []
-    assert sorted([*prepared, "PKG-INFO"]) == sorted(EXPECTED["sdist"])
+    assert sorted([*prepared, "PKG-INFO"]) == sorted(expected_members("sdist", prepared))
 
 
 @pytest.mark.parametrize("change", ["hash", "extra", "missing", "provenance", "report", "payload", "manifest"])
@@ -258,8 +396,9 @@ def test_stage_binding_and_no_overwrite(prepared, tmp_path):
 @pytest.mark.parametrize("change", ["hash", "extra", "missing", "provenance", "metadata", "root"])
 def test_sdist_boundary_refusal(prepared, change):
     files = dict(prepared)
-    files["PKG-INFO"] = b"Metadata-Version: 2.4\nName: gsa-agentic-workflows\nVersion: 0.7.0\n\n"
-    root = "gsa_agentic_workflows-0.7.0/"
+    version = source_version(prepared)
+    files["PKG-INFO"] = f"Metadata-Version: 2.4\nName: gsa-agentic-workflows\nVersion: {version}\n\n".encode()
+    root = f"gsa_agentic_workflows-{version}/"
     if change == "hash":
         files["LICENSE"] += b"changed"
     elif change == "extra":
@@ -269,7 +408,7 @@ def test_sdist_boundary_refusal(prepared, change):
     elif change == "provenance":
         del files[rules.REPORT]
     elif change == "metadata":
-        files["PKG-INFO"] = b"Name: other\nVersion: 0.7.0\n\n"
+        files["PKG-INFO"] = f"Name: other\nVersion: {version}\n\n".encode()
     else:
         root = "other/"
     data = rules.archive({root + name: value for name, value in files.items()})
@@ -311,10 +450,18 @@ def backend(stage, output, target, expected):
     return next(output.iterdir())
 
 
-def test_actual_hatchling_sdist_wheel(prepared, tmp_path):
+@pytest.mark.parametrize("release_change", [False, True], ids=["current-version", "matching-version-change"])
+def test_actual_hatchling_sdist_wheel(source, tmp_path, release_change):
     # Missing backend is a test failure, not a skipped qualification.
     from importlib.metadata import version
     assert version("hatchling") == "1.33.0"
+    if release_change:
+        major, minor, patch = (source / "version.txt").read_text().strip().split(".")
+        changed = f"{major}.{minor}.{int(patch) + 1}"
+        (source / "version.txt").write_text(changed + "\n")
+        (source / ".release-please-manifest.json").write_text(json.dumps({".": changed}) + "\n")
+    prepared = adapter.source_files(source, REVISION)
+    release = source_version(prepared)
     wheels = []
     sdists = []
     for suffix in ("first", "unrelated-longer-second"):
@@ -325,7 +472,8 @@ def test_actual_hatchling_sdist_wheel(prepared, tmp_path):
         sdist = backend(stage, parent / "sdists", "sdist", binding(prepared))
         sdists.append(sdist.read_bytes())
         archived = rules.read_archive(sdist.read_bytes())
-        assert sorted(n.split("/", 1)[1] for n in archived) == sorted(EXPECTED["sdist"])
+        assert {n.split("/", 1)[0] for n in archived} == {f"gsa_agentic_workflows-{release}"}
+        assert sorted(n.split("/", 1)[1] for n in archived) == sorted(expected_members("sdist", prepared))
         files = adapter.sdist_files(sdist.read_bytes(), binding(prepared))
         assert files == prepared
         wheel_stage = parent / "wheel-stage"
@@ -333,14 +481,14 @@ def test_actual_hatchling_sdist_wheel(prepared, tmp_path):
         wheel = backend(wheel_stage, parent / "wheels", "wheel", binding(prepared))
         wheels.append(wheel.read_bytes())
         with zipfile.ZipFile(wheel) as archive:
-            assert sorted(archive.namelist()) == sorted(EXPECTED["wheel"])
+            assert sorted(archive.namelist()) == sorted(expected_members("wheel", prepared))
             for name in archive.namelist():
                 assert b"PACKAGE_" + b"PRIVATE_MARKER" not in archive.read(name)
                 assert str(parent).encode() not in archive.read(name)
             assert archive.read("agentic_workflows/resources/payload.tar.gz") == files[rules.RESOURCE + "payload.tar.gz"]
-            metadata = BytesParser().parsebytes(archive.read("gsa_agentic_workflows-0.7.0.dist-info/METADATA"))
+            metadata = BytesParser().parsebytes(archive.read(f"gsa_agentic_workflows-{release}.dist-info/METADATA"))
             assert metadata["Name"] == "gsa-agentic-workflows"
-            assert metadata["Version"] == "0.7.0"
+            assert metadata["Version"] == release
             assert metadata.get_all("Requires-Dist") is None
     # These are outer-byte assertions, not a payload-only reproducibility claim.
     assert sdists[0] == sdists[1]

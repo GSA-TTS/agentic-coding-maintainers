@@ -9,6 +9,7 @@ import json
 import re
 import tarfile
 import unicodedata
+import zlib
 from typing import Any
 
 MAX_FILE = 2 * 1024 * 1024
@@ -114,6 +115,42 @@ def archive(files: dict[str, bytes]) -> bytes:
     return result
 
 
+def physical_tar(raw: bytes) -> int:
+    """Preflight bounded physical records before tarfile can hide extensions.
+
+    The USTAR payload and selected short-path Hatchling sdist must use ordinary
+    USTAR headers. No PAX/GNU extension records are admitted.
+    Stdlib parsing/checksum and reserialization validate every header byte;
+    explicit offsets cover data padding and the entire zero end region.
+    """
+    require(len(raw) <= MAX_EXPANDED and len(raw) % 512 == 0, "physical record limit")
+    offset, count = 0, 0
+    while offset < len(raw):
+        header = raw[offset:offset + 512]
+        if header == b"\0" * 512:
+            require(len(raw) - offset >= 1024 and not any(raw[offset:]), "tar terminator")
+            return count
+        count += 1
+        require(count <= MAX_MEMBERS, "physical member limit")
+        member = tarfile.TarInfo.frombuf(header, encoding="utf-8", errors="strict")
+        require(member.type == tarfile.REGTYPE, "nonordinary physical header")
+        require(member.mode == 0o644 and 0 <= member.size <= MAX_FILE, "physical mode or size")
+        require(member.uid == member.gid == 0 and not member.uname and not member.gname
+                and not member.linkname and member.devmajor == member.devminor == 0,
+                "physical metadata")
+        require(member.mtime >= 0, "physical timestamp")
+        try:
+            canonical_header = member.tobuf(format=tarfile.USTAR_FORMAT, encoding="utf-8", errors="strict")
+        except ValueError as exc:
+            raise Refused("unrepresentable physical header") from exc
+        require(header == canonical_header, "noncanonical physical header")
+        end = offset + 512 + member.size
+        following = ((end + 511) // 512) * 512
+        require(following <= len(raw) and not any(raw[end:following]), "file padding or truncation")
+        offset = following
+    raise Refused("missing tar terminator")
+
+
 def read_archive(data: bytes) -> dict[str, bytes]:
     """Read into bounded memory, never extract. Canonical payload or sdist file tar."""
     require(len(data) <= MAX_COMPRESSED, "compressed limit")
@@ -121,7 +158,7 @@ def read_archive(data: bytes) -> dict[str, bytes]:
         with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:
             raw = stream.read(MAX_EXPANDED + 1)
         require(len(raw) <= MAX_EXPANDED, "expanded limit")
-        require(len(raw) % 512 == 0 and raw.endswith(b"\0" * 1024), "truncated tar")
+        physical_count = physical_tar(raw)
         files: dict[str, bytes] = {}
         with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as tar:
             for member in tar:
@@ -139,8 +176,9 @@ def read_archive(data: bytes) -> dict[str, bytes]:
             require(len(raw) - tar.offset >= 1024 and not any(raw[tar.offset:]),
                     "nonzero trailing tar data or missing terminator")
         bounded(files)
+        require(len(files) == physical_count, "physical/logical member mismatch")
         return files
-    except (OSError, EOFError, tarfile.TarError) as exc:
+    except (OSError, EOFError, tarfile.TarError, zlib.error, UnicodeError) as exc:
         raise Refused("invalid compressed tar") from exc
 
 
