@@ -76,7 +76,11 @@ and old evidence when extending the existing coordinator and journal.
 
 In human-reviewed delivery every merge needs an explicit human decision binding
 approver identity, repository/PR identity, exact head, base, method and policy
-revision. A changed head invalidates it; green CI and agent QA alone never
+revision. A consumer may adopt a bounded explicit standing human decision instead
+of repeated per-head prompts; this guide grants no such exception. Retain that
+decision and evaluate coverage at each exact head. A changed head invalidates
+the prior evaluation and any per-head decision; standing coverage still requires
+fresh independent review and checks. Green CI and agent QA alone never
 authorize merge. Auto-merge enablement and queue admission also need explicit
 human decisions. Closing issues, including through PR/commit/final-squash closing
 keywords, requires separate authorization naming every affected issue. The agent
