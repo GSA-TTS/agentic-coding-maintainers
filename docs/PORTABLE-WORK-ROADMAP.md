@@ -1,10 +1,21 @@
 # Portable work: aligned implementation roadmap
 
-Status: **planning candidate; no runtime activation**. Evidence refreshed
+Status: **planning candidate; no runtime activation**. Historical evidence refreshed
 2026-11-19 UTC (2026-11-18 America/New_York). This supplements the accepted
 [portable-team proposal](../.scratch/portable-team-as-code/proposal.md) and
 [decision map](../.scratch/portable-team-as-code/map.md); those remain research
 provenance. Their local tickets are not GitHub implementation drafts.
+
+Prospective boundary amendment under
+[#218](https://github.com/GSA-TTS/agentic-coding-maintainers/issues/218): the latest
+operator decision removes the named engineering-review dependency, not independent
+review. Nexus Agents may be a contributor's personal external tool only; it is
+not a project requirement, dependency, optional integration, adapter, configuration,
+test/CI gate or runtime path. No vendor vote or response format is required.
+Historical source pins and observations below remain dated evidence, not refreshed
+status. The future repository is `GSA-TTS/agentic-workflows`, with provisional
+CLI/distribution name `gsa-agentic-workflows`; current source links keep their
+existing repository names. No migration or package is implemented here.
 
 ## Evidence and responsibility map
 
@@ -70,8 +81,9 @@ profile and a repository-free evidence profile. Retain the existing coordinator
 as the authority for claims, generations, operations and capacity. A generic
 key/value adapter, second lifecycle database, new service, or external distributed
 scheduler would duplicate existing owners. Extraction into another distribution
-waits for demonstrated consumers. Nexus is an engineering-review dependency for
-this effort, not a mandatory delivered runtime dependency.
+waits for demonstrated consumers. Independent artifact-backed review is required;
+its evidence and acceptance do not depend on a named engineering tool. The
+prospective boundary amendment above supersedes the former vendor-specific gate.
 
 The portable work envelope contains outcome, authority/reference/revision,
 inputs, constraints and acceptance. A versioned workflow defines steps and
@@ -105,8 +117,10 @@ only evidence whose recorded applicability no longer holds.
 
 ## Capacity interface amendments (existing #190 owners)
 
-Keep every existing acceptance criterion, dependency and survey/refinement
-comment. These are additive requirements, not a replacement issue plan.
+Keep existing capacity acceptance, ownership and survey/refinement evidence.
+The prospective boundary amendment removes named-tool prerequisites only; the
+generic admission and cleanup requirements survive. These additions do not
+replace the capacity issue plan or rewrite its historical observations.
 
 | Owner | Addition / acceptance |
 | --- | --- |
@@ -115,7 +129,7 @@ comment. These are additive requirements, not a replacement issue plan.
 | #192 | Guest controller consumes bounded host observations with domain, boot/clock origin, freshness and unavailable-visibility semantics. No privileged host shortcut or extra guest entitlement; stale required data prevents expansion. |
 | #193 | Coding implementation/review lanes are the initial policy profile. Equivalent CLI/UI/harness requests receive equal admission; hard cap, review reserve, narrower grants and old-reader refusal remain controlling. |
 | #194 | Bind reservations to logical work/run/attempt/operation without repository identity. Preserve physical parent accounting; UI loss, replacement, import and cancellation requests do not clear uncertain charges. |
-| #195 | Qualify actual nested-agent/tool/provider/retry/pending-job maxima before dispatch, including Nexus panels. Retain the three-requested/seven-created negative case and independently observed cleanup. |
+| #195 | Qualify actual nested-agent/tool/provider/retry/pending-job maxima before dispatch. Preserve the measured three-requested/seven-created (3→7) historical observation; exercise generic oversubscription and cleanup with inert fanout fixtures, not a required named tool. Real deployment cleanup still needs independent observation. |
 | #196 | Project limiting domain/class/quota/freshness/provenance to clients. Changing UI/harness labels cannot reset pressure history or authority; equivalent traces produce equivalent decisions. |
 | #197 | Test coding and repository-free profiles against the ACQ contract: restart, disconnect, replacement, uncertainty and actual fanout. Link workflow/kit outcomes to their separate owners. |
 
@@ -126,6 +140,19 @@ no code or runtime dependency is imported. No demand-free expansion, partition
 borrowing above the hard cap, preemption or UNKNOWN release is adopted.
 
 ## Delivery order and missing-work boundaries
+
+Before implementation, inspect the candidate source and intended distribution
+inventory at an exact revision, including prompts, generated payloads and managed
+projections. Cross-reference [#125](https://github.com/GSA-TTS/agentic-coding-maintainers/issues/125)
+/ [#65](https://github.com/GSA-TTS/agentic-coding-maintainers/issues/65) for delivery
+and #201 for workflow scope rather than opening duplicate work. Keep the entire
+federal-authority-research skill source-only and excluded from initial packaging;
+future inclusion needs its own review. This is an inspection milestone, not a
+new runtime, schema or CI implementation. Inventory inspection and independent
+reading of active instructions are both required; a name search alone is not proof
+of independence. If a boundary fails, keep the asset excluded, correct its reviewed
+source and regenerate affected outputs before qualification; do not erase history
+or weaken exclusions.
 
 1. **[PORT-CONTRACT #199](https://github.com/GSA-TTS/agentic-coding-maintainers/issues/199):** agree the versioned objects, authority map, coding-profile
    mapping and two minimal input/output examples. This is the first bounded
@@ -209,17 +236,21 @@ Old-reader refusal and rollback after new writes require substantive tests.
 ## Review and publication gates
 
 Every material decision needs the actual artifact, immutable source/candidate
-identity and full digest, inspected by independent reviewers. Nexus voting uses
-named alternatives where relevant, supermajority with strict missing-voter
-handling, actual participants/models and bounded execution. `quickMode` is not
-capacity proof. Unverified fanout or source coverage blocks that tool path, not
-independent planning work; no simulated vote counts.
+identity and full digest, inspected by independent reviewers. The primary owns
+obtaining independent QA/security evidence: reviewer identity, exact revision,
+coverage, findings and dispositions. Bound review rounds and capacity before
+dispatch; requested fanout is not capacity proof. Missing reviewers, inaccessible
+artifacts, stale revisions or unresolved findings remain gaps, not approval.
+Record competing interpretations and the next owner/action instead of voting
+away disagreement. No simulated vote or uninspected summary counts. Independent
+review, applicable human merge authority and exact-head evaluation remain required; removing
+the vendor gate waives neither.
 
 Planning changes require documentation/link checks, independent source review
 and repository `make check`/strict checks in justified isolation. Publish only
 sanitized evidence. [Current authority](SCOPED-AUTONOMY.md) distinguishes normal
 task-branch commits/pushes, per-action publication and human merge/activation.
 Unsupported standing endpoints cannot be enabled by this roadmap. If required
-publication or Nexus gates remain unavailable, retain complete UTF-8 amendment
+publication or independent review remains unavailable, retain complete UTF-8 amendment
 and draft-PR files privately with target/base/digest and drift/retry instructions.
 Do not place unposted issue drafts or Nexus records in tracked source.
