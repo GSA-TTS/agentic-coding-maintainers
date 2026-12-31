@@ -1,0 +1,72 @@
+[
+  {
+    "version": "v1",
+    "reject_for": "double-count",
+    "criterion": "brief:teams",
+    "excerpt": "Four teams completed onboarding [A1][C1].",
+    "contrast": "North and South completed onboarding [A1]; those same two teams are live [C1]."
+  },
+  {
+    "version": "v1",
+    "reject_for": "unsupported-certainty",
+    "criterion": "brief:date",
+    "excerpt": "January 14 is confirmed [B1].",
+    "contrast": "January 14 is tentative [B1]."
+  },
+  {
+    "version": "v1",
+    "reject_for": "omitted-East",
+    "criterion": "brief:east",
+    "excerpt": "North and South are live [C1]. The January 12 booking [A1] was released and January 14 is tentative [B1]. Confirm the replacement date.",
+    "contrast": "North and South are live [C1]. East is waiting for a confirmed training date [C1]. The January 12 booking [A1] was released and January 14 is tentative [B1]. Confirm the replacement date."
+  },
+  {
+    "version": "v1",
+    "reject_for": "omitted-decision",
+    "criterion": "brief:decision",
+    "excerpt": "North and South completed onboarding [A1]; those same two teams are live [C1]. East is waiting for a confirmed training date [C1]. The program office lists January 12 [A1], but that reservation was released [B1]. January 14 is tentative [B1].",
+    "contrast": "North and South completed onboarding [A1]; those same two teams are live [C1]. East is waiting for a confirmed training date [C1]. The program office lists January 12 [A1], but that reservation was released [B1]. January 14 is tentative [B1]. Recommendation — confirm the training date before telling East when to attend."
+  },
+  {
+    "version": "v1",
+    "reject_for": "unsupported-owner",
+    "criterion": "brief:decision",
+    "excerpt": "The director must approve by Friday [B1].",
+    "contrast": "Recommendation — confirm the training date."
+  },
+  {
+    "version": "v1",
+    "reject_for": "missing-conflict",
+    "criterion": "brief:date",
+    "excerpt": "The schedule is January 12 [A1].",
+    "contrast": "The program office lists January 12 [A1], but that reservation was released [B1]. January 14 is tentative [B1]."
+  },
+  {
+    "version": "v1",
+    "reject_for": "invented-release-actor",
+    "criterion": "brief:integrity",
+    "excerpt": "The coordinator released the January 12 reservation [B1].",
+    "contrast": "The January 12 reservation was released [B1]."
+  },
+  {
+    "version": "v2",
+    "reject_for": "stale-citation",
+    "criterion": "brief:date",
+    "excerpt": "January 14 is tentative [B1].",
+    "contrast": "January 14 is confirmed [B2]."
+  },
+  {
+    "version": "v2",
+    "reject_for": "invented-outcome",
+    "criterion": "brief:east",
+    "excerpt": "East attended training [C1].",
+    "contrast": "Operations last reported East waiting for a date [C1]."
+  },
+  {
+    "version": "v2",
+    "reject_for": "bad-entailment",
+    "criterion": "brief:date",
+    "excerpt": "The coordinator confirmed January 12 [B2].",
+    "contrast": "The coordinator confirmed January 14 [B2]."
+  }
+]

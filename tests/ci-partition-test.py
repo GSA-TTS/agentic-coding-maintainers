@@ -110,6 +110,7 @@ DUAL_FORMAT_TESTS = [
 PORTABLE_WORK_TEST = "python3 -I -B tests/portable-work-contract-test.py"
 CAPACITY_PARSER_TEST = "python3 -I -B tests/capacity-linux-parser-test.py"
 PACKAGE_INVENTORY_TEST = "python3 -I -B tests/package-inventory-test.py"
+WORKFLOW_OUTCOMES_TEST = "python3 -I -B tests/workflow-outcomes-test.py"
 PREFLIGHT_SYNTAX = "sh -n scripts/review-workspace-preflight.sh"
 
 
@@ -150,11 +151,13 @@ class CIPartitionTests(unittest.TestCase):
         expected_rest.insert(dual_index + len(DUAL_FORMAT_TESTS), PORTABLE_WORK_TEST)
         expected_rest.insert(dual_index + len(DUAL_FORMAT_TESTS) + 1, CAPACITY_PARSER_TEST)
         expected_rest.insert(dual_index + len(DUAL_FORMAT_TESTS) + 2, PACKAGE_INVENTORY_TEST)
+        expected_rest.insert(dual_index + len(DUAL_FORMAT_TESTS) + 3, WORKFLOW_OUTCOMES_TEST)
         self.assertEqual(rest, syntax + expected_rest)
         self.assertEqual(Counter(FOREGROUND + expected_rest + [PREFLIGHT_SYNTAX]),
                          Counter(ORIGINAL_TESTS + [PARTITION_TEST, SYNTAX_TEST, CORE_QUALITY_TEST, INVENTORY_TEST]
                                  + DUAL_FORMAT_TESTS + [PORTABLE_WORK_TEST, CAPACITY_PARSER_TEST,
-                                                        STRICT_PROGRESS_TEST, PACKAGE_INVENTORY_TEST]))
+                                                        STRICT_PROGRESS_TEST, PACKAGE_INVENTORY_TEST,
+                                                        WORKFLOW_OUTCOMES_TEST]))
         self.assertEqual(self.dry_run("test"), syntax + FOREGROUND + expected_rest)
 
     def test_syntax_inventory_and_partition_prerequisites(self):

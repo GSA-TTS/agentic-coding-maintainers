@@ -23,6 +23,7 @@ test-rest: check-syntax
 	python3 -I -B tests/portable-work-contract-test.py
 	python3 -I -B tests/capacity-linux-parser-test.py
 	python3 -I -B tests/package-inventory-test.py
+	python3 -I -B tests/workflow-outcomes-test.py
 	python3 -I -B tests/release-config-test.py
 	python3 -I -B tests/shared-authority-admission-test.py
 	python3 -I -B tests/workspace-cleanup-test.py
