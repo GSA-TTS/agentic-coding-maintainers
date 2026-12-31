@@ -175,9 +175,9 @@ other architectures/interpreters and harness execution are unverified. A success
 source check is not a wheel, sandbox, downstream-consumer or workflow outcome proof.
 
 Run the dedicated unittest file with `python3 -I -B tests/package-inventory-test.py`.
-The primary integrator must register it exactly once after the current owner
-releases shared Make/strict/CI paths, then run `make check` and pinned all-files
-pre-commit in isolation. Existing quality and provenance gates are not waived.
-This inventory task does not modify those shared files or bump versions. Rollback
+The primary integrator registers it exactly once in `test-rest` and the independent
+partition expectation after the strict-boundary owner's merge. Run `make check`
+and pinned all-files pre-commit in isolation. Existing quality and provenance
+gates are not waived. This integration does not bump versions. Rollback
 removes only the new inventory, checker, contract and fixtures; no live projections,
 selections, authority records or downstream copies need reversal.
