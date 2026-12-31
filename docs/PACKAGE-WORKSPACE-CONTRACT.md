@@ -76,7 +76,9 @@ Hidden files are included in discovery under `.agents`, `.opencode`, `packaging`
 and `tests/fixtures/package-inventory`. The separately authored `source-members.txt` fixes the exact membership;
 unknown skills, extra files, missing members and even empty unexpected directories
 fail. `expected-selection.json` independently fixes the shipping/build-only set,
-six roles and copied command. Neither fixture is emitted by the classifier or
+six roles, copied command and each recipe's exact ordered input list. Substitution
+with another classified file, omission, duplication or reordering fails; mere
+membership among classified paths is insufficient. Neither fixture is emitted by the classifier or
 derived at runtime from the canonical checksum list. Changes to these expectations
 require review, not automatic acceptance of freshly generated output.
 
@@ -90,7 +92,12 @@ mandatory in existing validation; this inventory neither rewrites nor replaces i
 
 Top-level names outside explicit roots/exclusions/selected paths fail closed.
 Known opaque trees are excluded as whole units without discovering their children;
-explicit selected files inside source-only trees are narrow exceptions to that
+this includes the explicitly gitignored `.import` test/import scratch and `tmp`
+workspace cleanup outboxes. Their names are classified but their contents are never
+traversed or read, including when prior validation left them behind. This is not a
+blanket exemption for ignored paths: caches, virtual environments and arbitrary
+other ignored names still require separate disposition or removal from the snapshot.
+Explicit selected files inside source-only trees are narrow exceptions to that
 default (for example this contract inside docs). Their private counterparts have
 no exceptions. Do not interpret an opaque exclusion as an inspected safe directory.
 Links/special files/hard links under inspected roots or selected inputs are rejected.
@@ -104,7 +111,29 @@ aggregate content reads. The JSON report exposes visited entries and bytes read;
 opaque trees are not measured. The dedicated suite exercises limit boundaries.
 BUILD must record actual file/member/expanded/compressed sizes with justified
 headroom before freezing archive limits; these source-reader ceilings do not
-qualify an archive parser. Recursion/invalid JSON and duplicate keys fail closed.
+qualify an archive parser. Recursion/invalid JSON (including oversized JSON integer
+tokens) and duplicate keys fail closed with the fixed redacted refusal, no traceback
+and no stdout document. Only parser ValueErrors are normalized at the JSON boundary;
+unrelated system failures are not blanket-caught.
+
+Before per-file report expansion, metadata is schema-checked: owner is nonempty
+NFC text of at most 128 UTF-8 bytes; source repository is an ASCII OWNER/REPO slug
+of at most 201 bytes using letters, digits, underscore, dot and hyphen; reviewed
+base is exactly 40 lowercase hexadecimal characters. Reasons are nonempty NFC text
+of at most 512 UTF-8 bytes. Text rejects control characters. Explicit source and
+generation rows together, each exclusion map, and each metadata list/map are capped
+at 64 entries. Expected selection has a closed field set, bounded source/recipe
+names and destination/mode pairs; expected role/command/skill names are lowercase
+letters, digits and hyphens, 1–64 characters. Path lists reject duplicates and
+retain the existing path/collision rules. The separate source census retains the
+4,096-entry ceiling, not the smaller metadata-list ceiling.
+
+CLI serialization has an independent **1 MiB UTF-8 output budget**, including the
+final newline. It incrementally encodes into a bounded buffer and refuses before
+printing anything if that budget would be exceeded; it does not stream a partial
+success report. Metadata bounds also prevent repeating megabyte-sized identities
+or reasons across the report before serialization. The suite covers both the hard
+budget edges and refusal for an otherwise valid report under a smaller test budget.
 
 The harmless private-marker regression checks selected shipping and build inputs.
 This is not a secret scanner or prose-sensitive-data review. No claim of private
@@ -130,6 +159,14 @@ reproduce the wheel without `.git`, host paths or timestamps. BUILD/PROOF must
 check clean source identity externally, reproduce payload bytes at different
 paths, inspect all artifact layers, and test the same wheel digest out of tree.
 Inventory consistency does not establish publisher trust or execution safety.
+
+BUILD prerequisite: this checker validates the full reviewed **source** census,
+including excluded skills and workspace copies; it is not an sdist-only checker.
+If those excluded trees are absent from the sdist, BUILD must bind the source-side
+validation result and supply a separately reviewed exact sdist-input contract
+before claiming wheel-from-sdist reproduction. Do not silently ship excluded skills
+just to satisfy this source census, or treat a missing-census failure as proof that
+an artifact is clean. That artifact boundary remains future work.
 
 ## Later metadata-only doctor (contract, not implementation)
 

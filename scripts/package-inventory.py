@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import stat
 import sys
 import unicodedata
@@ -22,6 +23,9 @@ MAX_FILE = 2 * 1024 * 1024
 MAX_TOTAL = 32 * 1024 * 1024
 MAX_ENTRIES = 4096
 MAX_PATH = 240
+MAX_METADATA_ITEMS = 64
+MAX_REASON = 512
+MAX_OUTPUT = 1024 * 1024
 SCAN_ROOTS = [".agents", ".opencode", "packaging", "tests/fixtures/package-inventory"]
 FIXTURES = "tests/fixtures/package-inventory/"
 PRIVATE_MARKER = b"PACKAGE_" + b"PRIVATE_MARKER"
@@ -34,6 +38,46 @@ class Refused(ValueError):
 def require(condition: bool, reason: str) -> None:
     if not condition:
         raise Refused(reason)
+
+
+def text(value: Any, limit: int) -> str:
+    require(isinstance(value, str) and 0 < len(value.encode("utf-8")) <= limit,
+            "metadata text length or type")
+    require(all(ord(c) >= 32 and ord(c) != 127 for c in value), "metadata control")
+    require(unicodedata.normalize("NFC", value) == value, "metadata normalization")
+    return value
+
+
+def path_list(value: Any) -> None:
+    require(isinstance(value, list) and len(value) <= MAX_METADATA_ITEMS, "metadata list")
+    check_paths(value)
+
+
+def expected_schema(expected: dict[str, Any]) -> None:
+    require(set(expected) == {"ship", "generate", "recipe_inputs", "sdist_build_only",
+                              "roles", "commands", "skills"}, "expected fields")
+    for decision in ("ship", "generate"):
+        mapping = expected[decision]
+        require(isinstance(mapping, dict) and len(mapping) <= MAX_METADATA_ITEMS,
+                "expected selection mapping")
+        for origin, target in mapping.items():
+            text(origin, MAX_PATH)
+            if decision == "ship":
+                safe_path(origin)
+            require(isinstance(target, list) and len(target) == 2, "expected target")
+            safe_path(target[0])
+            require(target[1] in ("0644", "0755"), "expected mode")
+    recipes = expected["recipe_inputs"]
+    require(isinstance(recipes, dict) and set(recipes) == set(expected["generate"]),
+            "expected recipe set")
+    for inputs in recipes.values():
+        path_list(inputs)
+        require(bool(inputs), "empty expected recipe")
+    path_list(expected["sdist_build_only"])
+    for field in ("roles", "commands", "skills"):
+        path_list(expected[field])
+        for name in expected[field]:
+            require(re.fullmatch(r"[a-z0-9-]{1,64}", name) is not None, "expected name")
 
 
 def safe_path(value: Any) -> str:
@@ -162,7 +206,13 @@ def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def load_json(source: Source, path: str) -> dict[str, Any]:
-    value = json.loads(source.read(path), object_pairs_hook=unique_object)
+    data = source.read(path)
+    try:
+        value = json.loads(data, object_pairs_hook=unique_object)
+    except ValueError as exc:
+        # Includes the interpreter's integer digit limit, not just JSONDecodeError.
+        # Normalize only the parser boundary; do not hide unrelated system failures.
+        raise Refused("invalid JSON input") from exc
     require(isinstance(value, dict), "expected JSON object")
     return value
 
@@ -175,17 +225,22 @@ def inspect(source: Source, inventory: dict[str, Any]) -> dict[str, Any]:
     require(type(inventory["format"]) is int and inventory["format"] == 1,
             "inventory format")
     require(inventory["scan_roots"] == SCAN_ROOTS, "scan roots changed")
-    for field in ("source_repository", "reviewed_base", "owner"):
-        require(isinstance(inventory[field], str) and bool(inventory[field]),
-                "missing source identity")
+    text(inventory["owner"], 128)
+    repository = text(inventory["source_repository"], 201)
+    require(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository) is not None,
+            "source repository slug")
+    revision = text(inventory["reviewed_base"], 40)
+    require(re.fullmatch(r"[0-9a-f]{40}", revision) is not None, "source revision")
     expected = load_json(source, FIXTURES + "expected-selection.json")
+    expected_schema(expected)
     members = [line for line in source.read(FIXTURES + "source-members.txt").decode().splitlines()
                if line and not line.startswith("#")]
+    require(len(members) <= MAX_ENTRIES, "source member limit")
     check_paths(members)
     files = inventory["files"]
     generated = inventory["generated"]
     require(isinstance(files, list) and isinstance(generated, list), "row lists required")
-    require(len(files) + len(generated) <= MAX_ENTRIES, "row limit")
+    require(len(files) + len(generated) <= MAX_METADATA_ITEMS, "row limit")
     destinations = []
     for index, row in enumerate(files + generated):
         required = {"origin", "decision", "destination", "mode", "reason"}
@@ -194,7 +249,8 @@ def inspect(source: Source, inventory: dict[str, Any]) -> dict[str, Any]:
         require(isinstance(row, dict) and set(row) == required, "row fields")
         require(row["decision"] in ("ship", "generate", "exclude"), "row decision")
         require(row["mode"] in ("0644", "0755"), "row mode")
-        require(isinstance(row["reason"], str) and bool(row["reason"]), "row reason")
+        text(row["origin"], MAX_PATH)
+        text(row["reason"], MAX_REASON)
         if row["decision"] == "exclude":
             require(row["destination"] is None, "excluded destination")
         else:
@@ -212,19 +268,31 @@ def inspect(source: Source, inventory: dict[str, Any]) -> dict[str, Any]:
             sorted(expected["sdist_build_only"]), "build-only selection mismatch")
     origins = {r["origin"] for r in files}
     for row in generated:
-        require(isinstance(row["inputs"], list) and bool(row["inputs"]), "recipe inputs")
+        path_list(row["inputs"])
+        require(row["inputs"] == expected["recipe_inputs"][row["origin"]],
+                "independent recipe inputs mismatch")
         require(all(safe_path(p) in origins for p in row["inputs"]), "missing recipe input")
 
     opaque = inventory["opaque_exclusions"]
     groups = inventory["exclude_groups"]
     require(isinstance(opaque, dict) and isinstance(groups, dict), "exclusion objects")
-    for path, reason in {**opaque, **groups}.items():
-        safe_path(path)
-        require(isinstance(reason, str) and bool(reason), "exclusion reason")
+    for mapping in (opaque, groups):
+        require(len(mapping) <= MAX_METADATA_ITEMS, "exclusion count")
+        for path, reason in mapping.items():
+            safe_path(path)
+            text(reason, MAX_REASON)
+    path_list(inventory["provenance"])
+    path_list(inventory["executable_checks"])
+    pairs_input = inventory["copy_pairs"]
+    require(isinstance(pairs_input, list) and len(pairs_input) <= MAX_METADATA_ITEMS,
+            "copy pair list")
+    for pair in pairs_input:
+        path_list(pair)
+        require(len(pair) == 2, "copy pair length")
     require(all("/" not in p for p in opaque), "opaque exclusions must be top-level")
     require(not set(opaque).intersection(SCAN_ROOTS), "opaque scan root")
-    require(not any(p.split("/")[0] in {".git", ".orchestrator", ".scratch", "work",
-                                          "clones", "orchestrator.json"}
+    require(not any(p.split("/")[0] in {".git", ".orchestrator", ".scratch", ".import",
+                                          "tmp", "work", "clones", "orchestrator.json"}
                     for p in origins), "private input selection")
     require(set(groups) == {".opencode"} | {
         ".agents/skills/" + skill for skill in expected["skills"]}, "skill groups changed")
@@ -297,19 +365,31 @@ def check(root: Path) -> dict[str, Any]:
         return inspect(source, load_json(source, "packaging/inventory.json"))
 
 
+def serialize_report(result: dict[str, Any]) -> str:
+    # Buffer only up to the budget; never emit a partial success document.
+    chunks = []
+    size = 1  # The final newline is part of the output budget.
+    for chunk in json.JSONEncoder(sort_keys=True, indent=2).iterencode(result):
+        size += len(chunk.encode("utf-8"))
+        require(size <= MAX_OUTPUT, "serialized output limit")
+        chunks.append(chunk)
+    return "".join(chunks) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True, help="explicit absolute source root")
     args = parser.parse_args(argv)
     try:
         result = check(args.root)
+        output = serialize_report(result)
     except (Refused, UnicodeError, json.JSONDecodeError, KeyError, TypeError, RecursionError):
         print('REFUSED: invalid, changed or unclassified inventory input', file=sys.stderr)
         return 1
     except OSError:
         print('UNVERIFIED: required input inaccessible or unsafe path', file=sys.stderr)
         return 3
-    print(json.dumps(result, sort_keys=True, indent=2))
+    sys.stdout.write(output)
     return 0
 
 

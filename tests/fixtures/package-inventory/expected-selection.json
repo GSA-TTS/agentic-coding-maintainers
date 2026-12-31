@@ -7,6 +7,13 @@
   "generate": {
     "recipe:inspection-descriptor-v1": ["metadata/inspection.json", "0644"]
   },
+  "recipe_inputs": {
+    "recipe:inspection-descriptor-v1": [
+      "version.txt",
+      "packaging/inventory.json",
+      "docs/PACKAGE-WORKSPACE-CONTRACT.md"
+    ]
+  },
   "sdist_build_only": [
     "packaging/inventory.json",
     "scripts/package-inventory.py",

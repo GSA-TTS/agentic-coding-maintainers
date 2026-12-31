@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import contextlib
+import copy
 import importlib.util
 import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 if not sys.flags.isolated or not sys.dont_write_bytecode:
     raise SystemExit("Run this sandbox test with python3 -I -B")
@@ -179,6 +182,35 @@ class InventoryTests(unittest.TestCase):
         self.assertIn(".orchestrator", result["opaque_exclusions"])
         self.assertFalse(any("task.json" in r["origin"] for r in result["files"]))
 
+    def test_known_generated_private_roots_are_not_read(self):
+        for name in (".import", "tmp"):
+            private = self.root / name
+            private.mkdir()
+            (private / "marker").write_bytes(b"PACKAGE_" + b"PRIVATE_MARKER")
+            (private / "escape").symlink_to("/not/read")
+        original_read = inventory.Source.read
+        original_walk = inventory.Source.walk
+
+        def reject_private(path):
+            self.assertNotIn(path.split("/")[0], (".import", "tmp"))
+
+        def guarded_read(source, path):
+            reject_private(path)
+            return original_read(source, path)
+
+        def guarded_walk(source, path):
+            reject_private(path)
+            return original_walk(source, path)
+
+        with mock.patch.object(inventory.Source, "read", guarded_read), \
+                mock.patch.object(inventory.Source, "walk", guarded_walk):
+            result = inventory.check(self.root)
+        for name in (".import", "tmp"):
+            self.assertIn(name, result["opaque_exclusions"])
+            self.assertFalse(any(r["origin"].startswith(name + "/") for r in result["files"]))
+        (self.root / ".unknown-generated-root").mkdir()
+        self.refuses()
+
     def test_missing_and_empty_provenance(self):
         path = self.root / ".agents/skills/federal-authority-research/PROVENANCE.md"
         path.write_bytes(b"")
@@ -279,6 +311,129 @@ class InventoryTests(unittest.TestCase):
         self.config["generated"][0]["inputs"] = [".orchestrator/task.json"]
         self.write_config()
         self.refuses()
+
+    def test_cli_huge_json_integer_is_redacted(self):
+        for digits in (4301, 5000):
+            with self.subTest(digits=digits):
+                self.config_path.write_text('{"format":' + "9" * digits + '}')
+                result = subprocess.run(
+                    [sys.executable, "-I", "-B", "-X", "int_max_str_digits=4300",
+                     str(ROOT / "scripts/package-inventory.py"), "--root", str(self.root)],
+                    capture_output=True, text=True, timeout=15, check=False)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "")
+                self.assertEqual(result.stderr,
+                                 "REFUSED: invalid, changed or unclassified inventory input\n")
+
+    def test_recipe_exact_inputs_not_just_classified_paths(self):
+        approved = ["version.txt", "packaging/inventory.json",
+                    "docs/PACKAGE-WORKSPACE-CONTRACT.md"]
+        self.assertEqual(self.config["generated"][0]["inputs"], approved)
+        for inputs in (["LICENSE"], approved[1:], approved + ["version.txt"],
+                       ["LICENSE", *approved[1:]], list(reversed(approved))):
+            with self.subTest(inputs=inputs):
+                self.config["generated"][0]["inputs"] = inputs
+                self.write_config()
+                self.refuses()
+
+    def test_oversized_metadata_refused_before_row_expansion(self):
+        original = copy.deepcopy(self.config)
+        cases = [(["owner"], "x" * 1_000_000), (["owner"], "x" * 129),
+                 (["source_repository"], "a/" + "b" * 200),
+                 (["reviewed_base"], "a" * 41),
+                 (["files", 0, "reason"], "r" * 513),
+                 (["generated", 0, "reason"], "r" * 513),
+                 (["exclude_groups", ".agents/skills/workspace-orchestrator"], "r" * 513),
+                 (["opaque_exclusions", ".scratch"], "r" * 513)]
+        for keys, value in cases:
+            with self.subTest(keys=keys, size=len(value)):
+                self.config = copy.deepcopy(original)
+                target = self.config
+                for key in keys[:-1]:
+                    target = target[key]
+                target[keys[-1]] = value
+                self.write_config()
+                self.refuses()
+
+    def test_metadata_limits_accept_boundary(self):
+        for offset in (-1, 0):
+            self.config["owner"] = "o" * (128 + offset)
+            self.config["source_repository"] = "a/" + "b" * (199 + offset)
+            self.config["files"][0]["reason"] = "r" * (512 + offset)
+            self.write_config()
+            self.assertEqual(inventory.check(self.root)["status"], "classified")
+
+    def test_metadata_schema_types_and_identity_syntax(self):
+        original = copy.deepcopy(self.config)
+        for field, value in (("owner", []), ("source_repository", {}),
+                             ("reviewed_base", True), ("owner", "bad\nowner"),
+                             ("source_repository", "not-a-slug"),
+                             ("reviewed_base", "z" * 40), ("copy_pairs", {}),
+                             ("provenance", "not-a-list")):
+            with self.subTest(field=field, value=value):
+                self.config = copy.deepcopy(original)
+                self.config[field] = value
+                self.write_config()
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    self.assertEqual(inventory.main(["--root", str(self.root)]), 1)
+                self.assertEqual(out.getvalue(), "")
+                self.assertEqual(err.getvalue(),
+                                 "REFUSED: invalid, changed or unclassified inventory input\n")
+
+    def test_expected_metadata_schema_bounds(self):
+        path = self.root / "tests/fixtures/package-inventory/expected-selection.json"
+        expected = json.loads(path.read_text())
+        for field, value in (("roles", "not-a-list"), ("skills", ["s" * 65]),
+                             ("commands", ["c"] * 65), ("ship", []),
+                             ("recipe_inputs", [])):
+            with self.subTest(field=field):
+                changed = copy.deepcopy(expected)
+                changed[field] = value
+                path.write_text(json.dumps(changed))
+                self.refuses()
+
+    def test_serialized_output_budget_with_valid_report(self):
+        # Independent encoding expectation includes the CLI's trailing newline.
+        result = inventory.check(self.root)
+        expected = json.dumps(result, sort_keys=True, indent=2) + "\n"
+        size = len(expected.encode("utf-8"))
+        self.assertLess(size, 1024 * 1024)
+        for budget in (size + 1, size, size - 1):
+            with self.subTest(budget=budget):
+                out, err = io.StringIO(), io.StringIO()
+                # create=True lets the old script demonstrate ignored-budget failure.
+                with mock.patch.object(inventory, "MAX_OUTPUT", budget, create=True), \
+                        contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = inventory.main(["--root", str(self.root)])
+                if budget >= size:
+                    self.assertEqual(code, 0)
+                    self.assertEqual(out.getvalue(), expected)
+                    self.assertEqual(err.getvalue(), "")
+                else:
+                    self.assertEqual(code, 1)
+                    self.assertEqual(out.getvalue(), "")
+                    self.assertEqual(err.getvalue(),
+                                     "REFUSED: invalid, changed or unclassified inventory input\n")
+
+    def test_output_serializer_hard_limit_edges(self):
+        # Keep these edges independent of report membership and digest changes.
+        overhead = len((json.dumps({"padding": ""}, sort_keys=True, indent=2) + "\n").encode())
+        for size in (1024 * 1024 - 1, 1024 * 1024, 1024 * 1024 + 1):
+            report = {"padding": "x" * (size - overhead)}
+            with self.subTest(size=size):
+                if size <= 1024 * 1024:
+                    self.assertEqual(len(inventory.serialize_report(report).encode()), size)
+                else:
+                    with self.assertRaises(inventory.Refused):
+                        inventory.serialize_report(report)
+
+    def test_root_ancestry_symlink_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            alias = Path(directory).resolve() / "alias"
+            alias.symlink_to(self.root.parent, target_is_directory=True)
+            with self.assertRaises((inventory.Refused, OSError)):
+                inventory.check(alias / self.root.name)
 
 
 if __name__ == "__main__":

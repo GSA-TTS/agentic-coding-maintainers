@@ -8,6 +8,8 @@
     ".git": "private: repository control data; never read",
     ".orchestrator": "private: live authority, tasks and evidence; never read",
     ".scratch": "private: local scratch and evidence; never read",
+    ".import": "private: import and forbidden-path test scratch; never traverse or read",
+    "tmp": "private: workspace cleanup outboxes and runtime scratch; never traverse or read",
     "work": "private: task worktrees; never read",
     "clones": "private: external checkouts; never read",
     "orchestrator.json": "private: local configuration; never read",
