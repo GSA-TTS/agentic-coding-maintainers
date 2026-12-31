@@ -3,7 +3,7 @@
   "source_repository": "GSA-TTS/agentic-coding-maintainers",
   "reviewed_base": "0372a01fc587b3ab092b7d0bf9deea1c25a84e70",
   "owner": "GSA-TTS/agentic-coding-maintainers",
-  "scan_roots": [".agents", ".opencode", "packaging", "tests/fixtures/package-inventory"],
+  "scan_roots": [".agents", ".opencode", "packaging", "src", "tests/fixtures/package-inventory"],
   "opaque_exclusions": {
     ".git": "private: repository control data; never read",
     ".orchestrator": "private: live authority, tasks and evidence; never read",
@@ -23,7 +23,6 @@
     ".gitignore": "source-only: ignore rules are not artifact selection",
     ".gitleaks.toml": "source-only: repository scanner configuration",
     ".pre-commit-config.yaml": "source-only: repository quality configuration",
-    ".release-please-manifest.json": "source-only: release lineage; BUILD must cross-check version",
     "AGENTS.md": "source-only: repository operating policy",
     "CHANGELOG.md": "source-only: source release history",
     "CONTRIBUTING.md": "source-only: contributor policy",
@@ -47,7 +46,20 @@
     {"origin": "scripts/package-inventory.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: explicit Python invocation; no installed command"},
     {"origin": "tests/package-inventory-test.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: independent inventory regression suite"},
     {"origin": "tests/fixtures/package-inventory/source-members.txt", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: independently reviewed source census"},
-    {"origin": "tests/fixtures/package-inventory/expected-selection.json", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: independent payload expectation"}
+    {"origin": "tests/fixtures/package-inventory/expected-selection.json", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: independent payload expectation"},
+    {"origin": ".release-please-manifest.json", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: release lineage cross-check, not payload"},
+    {"origin": "pyproject.toml", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: single pinned backend and distribution metadata"},
+    {"origin": "packaging/build_rules.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: pure bounded format rules"},
+    {"origin": "packaging/build_io.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: source and exact stage validation"},
+    {"origin": "packaging/hatch_hook.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: validate bound stage before backend output"},
+    {"origin": "scripts/build-workspace-payload.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: explicit prebuild entry, not installed"},
+    {"origin": "src/agentic_workflows/__init__.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "wheel-code and sdist-input: inert package identity, excluded from inner payload"},
+    {"origin": "src/agentic_workflows/cli.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "wheel-code and sdist-input: help and version only, excluded from inner payload"},
+    {"origin": "tests/packaging/test_build.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: dedicated candidate regressions"},
+    {"origin": "tests/packaging/expected-artifacts.json", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: independently reviewed artifact membership"},
+    {"origin": "docs/PACKAGE-BUILD.md", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: candidate procedure and limitations"},
+    {"origin": "tools/packaging/README.md", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: external builder lock qualification status"},
+    {"origin": "tools/packaging/build-requirements.lock", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: reviewed hashed builder and test tool inputs, never runtime dependencies"}
   ],
   "generated": [
     {"origin": "recipe:inspection-descriptor-v1", "decision": "generate", "destination": "metadata/inspection.json", "mode": "0644", "reason": "runtime-resource: BUILD emits format, source revision, version, inventory digest and empty dispatch allowlist", "inputs": ["version.txt", "packaging/inventory.json", "docs/PACKAGE-WORKSPACE-CONTRACT.md"]}

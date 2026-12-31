@@ -19,7 +19,20 @@
     "scripts/package-inventory.py",
     "tests/package-inventory-test.py",
     "tests/fixtures/package-inventory/source-members.txt",
-    "tests/fixtures/package-inventory/expected-selection.json"
+    "tests/fixtures/package-inventory/expected-selection.json",
+    ".release-please-manifest.json",
+    "pyproject.toml",
+    "packaging/build_rules.py",
+    "packaging/build_io.py",
+    "packaging/hatch_hook.py",
+    "scripts/build-workspace-payload.py",
+    "src/agentic_workflows/__init__.py",
+    "src/agentic_workflows/cli.py",
+    "tests/packaging/test_build.py",
+    "tests/packaging/expected-artifacts.json",
+    "docs/PACKAGE-BUILD.md",
+    "tools/packaging/README.md",
+    "tools/packaging/build-requirements.lock"
   ],
   "roles": [
     "backlog-project-monitor",

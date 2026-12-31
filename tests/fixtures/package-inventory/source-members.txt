@@ -137,6 +137,11 @@
 .opencode/agents/security-reviewer.md
 .opencode/commands/orchestrate-start.md
 .opencode/commands/orchestrate-status.md
+packaging/build_io.py
+packaging/build_rules.py
+packaging/hatch_hook.py
 packaging/inventory.json
+src/agentic_workflows/__init__.py
+src/agentic_workflows/cli.py
 tests/fixtures/package-inventory/source-members.txt
 tests/fixtures/package-inventory/expected-selection.json

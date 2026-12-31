@@ -26,7 +26,7 @@ MAX_PATH = 240
 MAX_METADATA_ITEMS = 64
 MAX_REASON = 512
 MAX_OUTPUT = 1024 * 1024
-SCAN_ROOTS = [".agents", ".opencode", "packaging", "tests/fixtures/package-inventory"]
+SCAN_ROOTS = [".agents", ".opencode", "packaging", "src", "tests/fixtures/package-inventory"]
 FIXTURES = "tests/fixtures/package-inventory/"
 PRIVATE_MARKER = b"PACKAGE_" + b"PRIVATE_MARKER"
 

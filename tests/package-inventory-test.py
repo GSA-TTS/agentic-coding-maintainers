@@ -37,8 +37,12 @@ class InventoryTests(unittest.TestCase):
                    if p and not p.startswith("#")]
         extra = ["LICENSE", "version.txt", "docs/PACKAGE-WORKSPACE-CONTRACT.md",
                  "scripts/package-inventory.py", "tests/package-inventory-test.py",
-                 "tests/fixtures/package-inventory/source-members.txt",
-                 "tests/fixtures/package-inventory/expected-selection.json"]
+                  "tests/fixtures/package-inventory/source-members.txt",
+                  "tests/fixtures/package-inventory/expected-selection.json",
+                  ".release-please-manifest.json", "pyproject.toml", "docs/PACKAGE-BUILD.md",
+                  "scripts/build-workspace-payload.py", "tests/packaging/test_build.py",
+                  "tests/packaging/expected-artifacts.json", "tools/packaging/README.md",
+                  "tools/packaging/build-requirements.lock"]
         for name in sorted(set(members + extra)):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gsa-agentic-workflows"
+dynamic = ["version"]
+description = "Inspection-only agentic workflow payload candidate"
+requires-python = ">=3.12"
+license = "CC0-1.0"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+gsa-agentic-workflows = "agentic_workflows.cli:main"
+
+[tool.hatch.version]
+path = "version.txt"
+pattern = "(?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)"
+
+[tool.hatch.build]
+reproducible = true
+
+[tool.hatch.build.hooks.custom]
+path = "packaging/hatch_hook.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentic_workflows"]
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+  "LICENSE", "version.txt", ".release-please-manifest.json", "pyproject.toml",
+  "docs/PACKAGE-WORKSPACE-CONTRACT.md", "docs/PACKAGE-BUILD.md",
+  "packaging", "src/agentic_workflows",
+  "scripts/package-inventory.py", "scripts/build-workspace-payload.py",
+  "tests/package-inventory-test.py", "tests/fixtures/package-inventory",
+  "tests/packaging/test_build.py", "tests/packaging/expected-artifacts.json",
+  "tools/packaging/README.md", "tools/packaging/build-requirements.lock",
+]
