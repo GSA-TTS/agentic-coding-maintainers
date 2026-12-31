@@ -1,12 +1,16 @@
 # First-slice design and acceptance
 
-Issue: GSA-TTS/agentic-coding-maintainers#112.
+Historical first slice: GSA-TTS/agentic-coding-maintainers#112 and PR #114.
+Current tool-neutral documentation amendment: #218.
 
 The canonical asset is an originally authored reusable skill. Its first slice
 contains a read-only, standard-library validator and research/impact protocols.
 It does not fetch sources, mutate rules, run daemons, certify legal currency,
 or automate impact comparisons. Those capabilities require separately reviewed
 input-binding implementations.
+
+The entire skill stays source-only initially, excluded from distribution and
+managed installation pending a separate inclusion review.
 
 ## Records
 
@@ -40,22 +44,34 @@ Primary-source research precedes naming changes. Review source scope and
 effective dates, conflicting evidence and unresolved OMB text explicitly.
 Event-triggered reviews and monthly foreground checkpoints identify stale
 records; no continued monitoring is inferred from an old checkpoint.
-Nexus query/discovery/expert analysis is optional supporting evidence, followed
-by a bounded artifact-backed design vote and recorded finding dispositions.
-No vote establishes law or substitutes for fixed-head QA/security.
+Follow [RESEARCH.md](RESEARCH.md): bound the question, cutoff and review budget;
+bind exact primary artifacts, applicability, exceptions and contrary evidence;
+obtain independent challenge of the actual revision and record every finding's
+disposition. Unresolved disagreement remains unverified for owner/legal review.
+No named tool, vendor vote or optional integration is part of this procedure.
+Metadata and review agreement establish neither law nor fixed-head QA/security.
 
 Offline fixtures and repository checks are required. Independent fixed-head
-reviews precede a PR. This maintainer repository retains its own human-review
-merge requirements; the style-management-service solo exception does not apply.
+QA/security reviews precede a PR. This maintainer repository requires
+explicit human merge approval bound to the exact head under its current policy;
+the style-management-service solo exception does not apply.
 
-## Iteration evidence
+## Historical first-slice evidence (#112 / #114)
+
+The following records preserve the November 2026 design history, not current
+workflow steps, prerequisites or instructions to repeat vendor reviews. The
+tool-neutral procedure above supersedes that active direction under #218; it
+does not retroactively supply missing evidence or change the recorded outcomes.
+
+### Iteration evidence
 
 2026-11-05: Nexus registry query returned no matches; GitHub discovery returned
 zero items; research expert execution timed out. Initial quick consensus had
 three unverifiable abstentions and no quorum because no artifact was inlined.
-Re-run with this artifact; missing access is degraded evidence, never approval.
+That attempt lacked artifact-backed evidence; missing access was degraded
+evidence, never approval.
 
-## Revision after artifact-backed vote
+### Revision after artifact-backed vote
 
 The second panel approved proceeding 2–1, not code acceptance. The scope reviewer
 requested a concrete consumer, contract and reuse audit. The intended consumer
@@ -81,7 +97,7 @@ sandbox. Fixture evidence is structural only; real authority artifacts and
 reviewer decisions must be bound in a later consumer application, not inferred
 from an illustrative quote or hash.
 
-## Final vote and v1 lifecycle revision
+### Final vote and v1 lifecycle revision
 
 The final third vote returned no quorum. Retain that degraded outcome after the
 second panel's 2–1 plan decision; it is not a replacement approval or code
@@ -98,7 +114,7 @@ Impact evidence must bind authority-bundle bytes/digest, cutoff and document-per
 decisions. Future schema changes require separate review; there is no migration,
 automatic historical mode, or source authentication in this slice.
 
-## Revised size bound
+### Revised size bound
 
 The operator explicitly revised the validator bound to **at most 400 lines**
 for the cohesive version 1 implementation. The original 250-line estimate

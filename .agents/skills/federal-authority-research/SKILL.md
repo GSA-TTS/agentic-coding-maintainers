@@ -1,6 +1,6 @@
 ---
 name: federal-authority-research
-description: Research federal writing-rule authority with dated primary-source evidence, explicit applicability and exceptions, bounded Nexus planning, and offline metadata checks. Does not certify legal truth or implement fetching or impact analysis.
+description: Research federal writing-rule authority with dated primary-source evidence, explicit applicability and exceptions, bounded independent challenge, and offline metadata checks. Source-only; does not certify legal truth or automate fetching or impact analysis.
 ---
 
 # Federal authority research
@@ -29,9 +29,11 @@ evidence requirement, not an implemented comparison engine.
    The synthetic example intentionally returns exit 3. Exit 0 means only
    structural/current-review metadata, never legal truth, actual publisher
    authenticity, digest verification, or rule correctness.
-4. Resolve conflicts and supersession with the owner and, for legal questions,
-   a qualified legal reviewer. Model consensus can review the research plan;
-   it cannot turn a quote or a vote into law or supply independent approval.
+4. Have an independent reviewer inspect the exact claim bundle and source
+   artifacts, challenge applicability and contrary evidence, and record findings
+   against that revision. Resolve conflicts and supersession with the owner and,
+   for legal questions, a qualified legal reviewer. Retain unresolved disagreement
+   as unverified; neither metadata nor a vote establishes legal truth or approval.
 5. Before proposing rule changes, satisfy the fixed-byte impact protocol with
    real Vale assertions and a classified corpus. Report unavailable evidence
    as unverified; synthetic fixtures support no false-positive claims.
@@ -40,9 +42,14 @@ evidence requirement, not an implemented comparison engine.
 
 This skill is originally authored here; it adds no agents, daemon, scheduler,
 source fetcher, comparison engine, GitHub writer, or automatic certification.
+The entire skill remains source-only initially, excluded from distribution and
+managed installation; future inclusion requires separate review. Nexus Agents
+may be a contributor's personal external tool only, not a project requirement,
+dependency, optional integration, adapter, configuration, test/CI gate or runtime
+path. This procedure requires no named review tool or vendor response format.
 The validator uses only Python's standard library, reads one bounded regular
 file, and makes no network calls or writes. It validates declarations, not the
-referenced artifact's bytes. Workers/voters require explicit reservations within
+referenced artifact's bytes. Review workers require explicit reservations within
 the workspace-wide six-worker/two-implementation limits; see RESEARCH.md.
 
 Review in the foreground after relevant publication, revocation, amendment,
