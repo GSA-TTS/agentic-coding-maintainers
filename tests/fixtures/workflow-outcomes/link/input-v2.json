@@ -1,0 +1,9 @@
+{
+  "revision": 2,
+  "task": "Change only the broken onboarding link in README.md. The visible text and all unrelated content must stay byte-identical. Use only the given tree. Return a local patch with verification.",
+  "files": {
+    "README.md": "# Team guide\n\nRead [the onboarding guide](docs/start.md).\n\nKeep the [checklist](docs/checklist.md) handy.\n",
+    "docs/checklist.md": "# Readiness checklist\n",
+    "docs/getting-started.md": "# Onboarding\n\nStart with your team lead.\n"
+  }
+}

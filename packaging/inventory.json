@@ -59,7 +59,9 @@
     {"origin": "tests/packaging/expected-artifacts.json", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: independently reviewed artifact membership"},
     {"origin": "docs/PACKAGE-BUILD.md", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: candidate procedure and limitations"},
     {"origin": "tools/packaging/README.md", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: external builder lock qualification status"},
-    {"origin": "tools/packaging/build-requirements.lock", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: reviewed hashed builder and test tool inputs, never runtime dependencies"}
+    {"origin": "tools/packaging/build-requirements.lock", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: reviewed hashed builder and test tool inputs, never runtime dependencies"},
+    {"origin": "scripts/check-packaging.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: explicit locked interpreter packaging gate, never runtime or installed command"},
+    {"origin": "tests/check-packaging-test.py", "decision": "exclude", "destination": null, "mode": "0644", "reason": "sdist-build-only: independent gate refusal and invocation fixtures"}
   ],
   "generated": [
     {"origin": "recipe:inspection-descriptor-v1", "decision": "generate", "destination": "metadata/inspection.json", "mode": "0644", "reason": "runtime-resource: BUILD emits format, source revision, version, inventory digest and empty dispatch allowlist", "inputs": ["version.txt", "packaging/inventory.json", "docs/PACKAGE-WORKSPACE-CONTRACT.md"]}

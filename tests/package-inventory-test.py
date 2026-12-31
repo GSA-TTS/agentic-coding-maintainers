@@ -42,7 +42,8 @@ class InventoryTests(unittest.TestCase):
                   ".release-please-manifest.json", "pyproject.toml", "docs/PACKAGE-BUILD.md",
                   "scripts/build-workspace-payload.py", "tests/packaging/test_build.py",
                   "tests/packaging/expected-artifacts.json", "tools/packaging/README.md",
-                  "tools/packaging/build-requirements.lock"]
+                   "tools/packaging/build-requirements.lock", "scripts/check-packaging.py",
+                   "tests/check-packaging-test.py"]
         for name in sorted(set(members + extra)):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)

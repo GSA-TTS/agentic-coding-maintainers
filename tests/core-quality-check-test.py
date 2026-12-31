@@ -29,8 +29,10 @@ PYTHON_ROOTS = [
     ".agents/skills/workspace-orchestrator/bin",
     ".agents/skills/federal-authority-research/bin",
     "scripts",
+    "packaging",
+    "src",
 ]
-TOOLS = ["ruff", "pyright", "bandit", "git", "xargs", "shellcheck", "actionlint", "zizmor"]
+TOOLS = ["build-python", "ruff", "pyright", "bandit", "git", "xargs", "shellcheck", "actionlint", "zizmor"]
 SHELL_FILES = ["scripts/example file.sh", ".agents/skills/example/tests/fixtures/sample/gh",
                "scripts/line\nbreak.sh"]
 WORKFLOWS = [".github/workflows/ci.yml", ".github/workflows/security check.yaml"]
@@ -82,7 +84,7 @@ class CoreQualityCheckTests(unittest.TestCase):
             file.write_text("#!/bin/sh\n", encoding="utf-8")
         (self.root / "shell-files.json").write_text(json.dumps(SHELL_FILES), encoding="utf-8")
 
-    def run_gate(self, workflows=WORKFLOWS, fail_tool=""):
+    def run_gate(self, workflows=WORKFLOWS, fail_tool="", build_python=None):
         for path in workflows:
             workflow = self.root / path
             workflow.parent.mkdir(parents=True, exist_ok=True)
@@ -92,10 +94,11 @@ class CoreQualityCheckTests(unittest.TestCase):
         result = subprocess.run(
             [BASH, "--noprofile", "--norc", str(GATE)], cwd=self.root,
             env={"PATH": str(self.bin), "FIXTURE_ROOT": str(self.root),
+                 "WORKFLOWS_BUILD_PYTHON": str(self.bin / "build-python") if build_python is None else build_python,
                  "REAL_XARGS": XARGS, "FAIL_TOOL": fail_tool, "LC_ALL": "C"},
             capture_output=True, text=True, timeout=30, check=False,
         )
-        events = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+        events = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
         return result, events
 
     def test_roots_flags_and_shell_inventory(self):
@@ -103,8 +106,10 @@ class CoreQualityCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, PASS + "\n")
         self.assertEqual(events, [
-            {"name": "ruff", "args": ["check", "--isolated", "--select", "E4,E7,E9,F,I", *PYTHON_ROOTS]},
-            {"name": "pyright", "args": PYTHON_ROOTS},
+            {"name": "build-python", "args": ["-I", "-B", "scripts/check-packaging.py", "--tools-only"]},
+            {"name": "ruff", "args": ["check", "--isolated", "--select", "E4,E7,E9,F,I", *PYTHON_ROOTS,
+                                      "tests/packaging", "tests/check-packaging-test.py"]},
+            {"name": "pyright", "args": ["--pythonpath", str(self.bin / "build-python"), *PYTHON_ROOTS]},
             {"name": "bandit", "args": ["-q", "-ll", "-r", *PYTHON_ROOTS, "-x", "*/tests/*"]},
             {"name": "git", "args": ["ls-files", "-z", "--", "*.sh", ".agents/skills/*/tests/fixtures/*/gh"]},
             {"name": "xargs", "args": ["-0", "shellcheck"]},
@@ -114,7 +119,7 @@ class CoreQualityCheckTests(unittest.TestCase):
         ])
 
     def test_each_analyzer_failure_stops_later_steps(self):
-        for tool in ("ruff", "pyright", "bandit", "shellcheck", "actionlint", "zizmor"):
+        for tool in ("build-python", "ruff", "pyright", "bandit", "shellcheck", "actionlint", "zizmor"):
             with self.subTest(tool=tool):
                 result, events = self.run_gate(fail_tool=tool)
                 self.assertNotEqual(result.returncode, 0)
@@ -132,8 +137,8 @@ class CoreQualityCheckTests(unittest.TestCase):
                 names = [event["name"] for event in events]
                 # Both sides of a pipeline start; xargs may run shellcheck with
                 # empty input after Git fails. Neither workflow step may run.
-                self.assertEqual(names[:5], TOOLS[:5])
-                self.assertIn(names[5:], ([], ["shellcheck"]) if tool == "git" else ([],))
+                self.assertEqual(names[:6], TOOLS[:6])
+                self.assertIn(names[6:], ([], ["shellcheck"]) if tool == "git" else ([],))
 
     def test_each_workflow_extension_and_unmatched_globs(self):
         for workflow in WORKFLOWS:
@@ -155,7 +160,16 @@ class CoreQualityCheckTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 3)
                 self.assertNotIn(PASS, result.stdout + result.stderr)
                 self.assertIn("ERROR: no workflows found for actionlint/zizmor", result.stderr)
-                self.assertEqual([event["name"] for event in events], TOOLS[:6])
+                self.assertEqual([event["name"] for event in events], TOOLS[:7])
+
+    def test_missing_or_invalid_build_environment_stops_all_tools(self):
+        for value in ("", "build-python", str(self.bin / "absent")):
+            with self.subTest(value=value):
+                result, events = self.run_gate(build_python=value)
+                self.assertEqual(result.returncode, 3)
+                self.assertEqual(events, [])
+                self.assertIn("UNVERIFIED", result.stderr)
+                self.assertNotIn(PASS, result.stdout)
 
 
 if __name__ == "__main__":

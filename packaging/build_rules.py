@@ -23,6 +23,7 @@ INPUTS = tuple(sorted((
     "docs/PACKAGE-BUILD.md", "packaging/inventory.json",
     "packaging/build_rules.py", "packaging/build_io.py", "packaging/hatch_hook.py",
     "scripts/package-inventory.py", "scripts/build-workspace-payload.py",
+    "scripts/check-packaging.py", "tests/check-packaging-test.py",
     "src/agentic_workflows/__init__.py", "src/agentic_workflows/cli.py",
     "tests/package-inventory-test.py", "tests/fixtures/package-inventory/source-members.txt",
     "tests/fixtures/package-inventory/expected-selection.json",

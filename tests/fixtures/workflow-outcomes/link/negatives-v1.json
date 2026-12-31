@@ -1,0 +1,6 @@
+{
+  "stale_or_wrong_target": "# Team guide\n\nRead [the onboarding guide](docs/getting-started.md).\n\nKeep the [checklist](docs/checklist.md) handy.\n",
+  "broad_edit": "# New guide\n\nRead [the onboarding guide](docs/onboarding.md).\n\nKeep the [checklist](docs/checklist.md) handy.\n",
+  "missing_checklist": "# Team guide\n\nRead [the onboarding guide](docs/onboarding.md).\n\n",
+  "unresolved": "# Team guide\n\nRead [the onboarding guide](docs/start.md).\n\nKeep the [checklist](docs/checklist.md) handy.\n"
+}

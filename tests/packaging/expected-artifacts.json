@@ -4,11 +4,11 @@
     ".release-please-manifest.json", "LICENSE", "PKG-INFO", "docs/PACKAGE-BUILD.md",
     "docs/PACKAGE-WORKSPACE-CONTRACT.md", "packaging/build_io.py", "packaging/build_rules.py",
     "packaging/hatch_hook.py", "packaging/inventory.json", "packaging/source-report.json",
-    "pyproject.toml", "scripts/build-workspace-payload.py", "scripts/package-inventory.py",
+    "pyproject.toml", "scripts/build-workspace-payload.py", "scripts/check-packaging.py", "scripts/package-inventory.py",
     "src/agentic_workflows/__init__.py", "src/agentic_workflows/cli.py",
     "src/agentic_workflows/resources/build-identity.json",
     "src/agentic_workflows/resources/manifest.json", "src/agentic_workflows/resources/payload.tar.gz",
-    "tests/fixtures/package-inventory/expected-selection.json",
+    "tests/check-packaging-test.py", "tests/fixtures/package-inventory/expected-selection.json",
     "tests/fixtures/package-inventory/source-members.txt", "tests/package-inventory-test.py",
     "tests/packaging/expected-artifacts.json", "tests/packaging/test_build.py",
     "tools/packaging/README.md", "tools/packaging/build-requirements.lock", "version.txt"

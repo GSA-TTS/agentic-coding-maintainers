@@ -1,0 +1,74 @@
+[
+  {
+    "scenario": "identical",
+    "original_id": "operation:1",
+    "submitted_id": "operation:1",
+    "revision": "same",
+    "body_digest": "same",
+    "precondition": "observed committed result",
+    "expect": "return-recorded-outcome"
+  },
+  {
+    "scenario": "conflict",
+    "original_id": "operation:1",
+    "submitted_id": "operation:1",
+    "revision": "same",
+    "body_digest": "different",
+    "precondition": "observed committed result",
+    "expect": "refuse-id-conflict"
+  },
+  {
+    "scenario": "compete",
+    "original_id": "operation:1",
+    "submitted_id": "operation:2",
+    "revision": "changed",
+    "body_digest": "different",
+    "precondition": "competing work changed expected revision",
+    "expect": "reconcile-revision"
+  },
+  {
+    "scenario": "unknown",
+    "original_id": "operation:1",
+    "submitted_id": "operation:1",
+    "revision": "same",
+    "body_digest": "same",
+    "precondition": "acknowledgement lost; result unknown",
+    "expect": "hold-unresolved"
+  },
+  {
+    "scenario": "stale",
+    "original_id": "operation:1",
+    "submitted_id": "operation:2",
+    "revision": "same",
+    "body_digest": "different",
+    "precondition": "superseded occupant",
+    "expect": "refuse-old-generation"
+  },
+  {
+    "scenario": "unauthorized",
+    "original_id": "operation:1",
+    "submitted_id": "operation:2",
+    "revision": "same",
+    "body_digest": "different",
+    "precondition": "permission revoked",
+    "expect": "refuse-revoked"
+  },
+  {
+    "scenario": "cancelled",
+    "original_id": "operation:1",
+    "submitted_id": "operation:2",
+    "revision": "same",
+    "body_digest": "different",
+    "precondition": "live descendant remains",
+    "expect": "retain-charge"
+  },
+  {
+    "scenario": "revised",
+    "original_id": "operation:1",
+    "submitted_id": "operation:2",
+    "revision": "changed",
+    "body_digest": "different",
+    "precondition": "reviewed artifact changed",
+    "expect": "require-new-review"
+  }
+]

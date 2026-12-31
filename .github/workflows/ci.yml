@@ -49,6 +49,20 @@ jobs:
           set -euo pipefail
           tools/install-ci-tools.sh "$RUNNER_TEMP/quality-tools"
           echo "$RUNNER_TEMP/quality-tools/bin" >> "$GITHUB_PATH"
+      - name: Prepare separate hash-locked packaging tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B -m venv "$RUNNER_TEMP/packaging-tools"
+          "$RUNNER_TEMP/packaging-tools/bin/python" -I -B -m pip --isolated download \
+            --only-binary=:all: --require-hashes \
+            --dest "$RUNNER_TEMP/packaging-wheelhouse" \
+            -r tools/packaging/build-requirements.lock
+          "$RUNNER_TEMP/packaging-tools/bin/python" -I -B -m pip --isolated install \
+            --no-index --only-binary=:all: --require-hashes \
+            --find-links "$RUNNER_TEMP/packaging-wheelhouse" \
+            -r tools/packaging/build-requirements.lock
+          echo "WORKFLOWS_BUILD_PYTHON=$RUNNER_TEMP/packaging-tools/bin/python" >> "$GITHUB_ENV"
       - name: Run remaining tests and static checks
         run: make check-rest
       - name: Run core quality checks

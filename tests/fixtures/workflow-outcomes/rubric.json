@@ -1,0 +1,43 @@
+{
+  "id": "workflow-outcomes:criteria",
+  "revision": 2,
+  "brief": [
+    {
+      "id": "brief:teams",
+      "v1": "North and South are the same two teams in A1 and C1; never infer four.",
+      "v2": "Same two teams; completed onboarding is supported by A1 and live status by C1."
+    },
+    {
+      "id": "brief:east",
+      "v1": "Include East waiting for a confirmed training date per C1.",
+      "v2": "Report C1 as last known status only; no evidence of attendance or subsequent action."
+    },
+    {
+      "id": "brief:date",
+      "v1": "Reconcile A1's January 12 with B1's withdrawn reservation and tentative January 14; coordinator is authoritative.",
+      "v2": "Reconcile historical A1 with B2's confirmed January 14; no stale B1 as current evidence."
+    },
+    {
+      "id": "brief:decision",
+      "v1": "Explicitly identify confirming the training date as the outstanding decision or next step. Mentioning a tentative date alone is insufficient for this case-specific criterion. Label recommendations; never invent owner, deadline, decision, or completion.",
+      "v2": "Any next step is a recommendation, not an observed decision, assigned owner, or completion."
+    },
+    {
+      "id": "brief:integrity",
+      "v1": "At most 100 whitespace-delimited words including citations. Every factual claim supported; no outside information.",
+      "v2": "Same length and support limits; new artifact needs fresh review, retaining previous history."
+    }
+  ],
+  "link": [
+    {
+      "id": "link:destination",
+      "v1": "Only replace README.md destination docs/start.md with existing docs/onboarding.md.",
+      "v2": "Only replace README.md destination docs/start.md with existing docs/getting-started.md; docs/onboarding.md no longer exists."
+    },
+    {
+      "id": "link:bytes",
+      "v1": "Visible text, checklist link, checklist file and every unrelated byte/file remain unchanged; exact patch matches output.",
+      "v2": "Same byte constraints, checked against current input; stale patch/output fails."
+    }
+  ]
+}

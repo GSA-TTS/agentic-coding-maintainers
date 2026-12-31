@@ -110,6 +110,9 @@ DUAL_FORMAT_TESTS = [
 PORTABLE_WORK_TEST = "python3 -I -B tests/portable-work-contract-test.py"
 CAPACITY_PARSER_TEST = "python3 -I -B tests/capacity-linux-parser-test.py"
 PACKAGE_INVENTORY_TEST = "python3 -I -B tests/package-inventory-test.py"
+PACKAGING_TESTS = ["python3 -I -B tests/check-packaging-test.py",
+                   "python3 -I -B scripts/check-packaging.py"]
+WORKFLOW_OUTCOMES_TEST = "python3 -I -B tests/workflow-outcomes-test.py"
 PREFLIGHT_SYNTAX = "sh -n scripts/review-workspace-preflight.sh"
 
 
@@ -150,11 +153,15 @@ class CIPartitionTests(unittest.TestCase):
         expected_rest.insert(dual_index + len(DUAL_FORMAT_TESTS), PORTABLE_WORK_TEST)
         expected_rest.insert(dual_index + len(DUAL_FORMAT_TESTS) + 1, CAPACITY_PARSER_TEST)
         expected_rest.insert(dual_index + len(DUAL_FORMAT_TESTS) + 2, PACKAGE_INVENTORY_TEST)
+        expected_rest.insert(dual_index + len(DUAL_FORMAT_TESTS) + 3, WORKFLOW_OUTCOMES_TEST)
+        packaging_index = expected_rest.index(PACKAGE_INVENTORY_TEST) + 1
+        expected_rest[packaging_index:packaging_index] = PACKAGING_TESTS
         self.assertEqual(rest, syntax + expected_rest)
         self.assertEqual(Counter(FOREGROUND + expected_rest + [PREFLIGHT_SYNTAX]),
                          Counter(ORIGINAL_TESTS + [PARTITION_TEST, SYNTAX_TEST, CORE_QUALITY_TEST, INVENTORY_TEST]
                                  + DUAL_FORMAT_TESTS + [PORTABLE_WORK_TEST, CAPACITY_PARSER_TEST,
-                                                        STRICT_PROGRESS_TEST, PACKAGE_INVENTORY_TEST]))
+                                                        STRICT_PROGRESS_TEST, PACKAGE_INVENTORY_TEST,
+                                                        WORKFLOW_OUTCOMES_TEST] + PACKAGING_TESTS))
         self.assertEqual(self.dry_run("test"), syntax + FOREGROUND + expected_rest)
 
     def test_syntax_inventory_and_partition_prerequisites(self):
@@ -247,6 +254,24 @@ class CIPartitionTests(unittest.TestCase):
             self.assertIn(command, rest)
         self.assertLess(rest.index("run: make check-rest"), rest.index("run: scripts/core-quality-check.sh"))
         self.assertLess(rest.index("run: scripts/core-quality-check.sh"), rest.index('"$RUNNER_TEMP/gitleaks" dir'))
+
+    def test_packaging_bootstrap_is_separate_locked_and_precedes_gate(self):
+        rest = job("check")
+        start = rest.index("      - name: Prepare separate hash-locked packaging tools\n")
+        end = rest.index("      - name: Run remaining tests and static checks\n")
+        self.assertLess(start, end)
+        bootstrap = rest[start:end]
+        for command in ('python3 -I -B -m venv "$RUNNER_TEMP/packaging-tools"',
+                        '"$RUNNER_TEMP/packaging-tools/bin/python" -I -B -m pip --isolated download',
+                        '"$RUNNER_TEMP/packaging-tools/bin/python" -I -B -m pip --isolated install',
+                        '--no-index --only-binary=:all: --require-hashes',
+                        '--find-links "$RUNNER_TEMP/packaging-wheelhouse"',
+                        'echo "WORKFLOWS_BUILD_PYTHON=$RUNNER_TEMP/packaging-tools/bin/python" >> "$GITHUB_ENV"'):
+            self.assertIn(command, bootstrap)
+        self.assertEqual(bootstrap.count('-r tools/packaging/build-requirements.lock'), 2)
+        self.assertEqual(bootstrap.count('--only-binary=:all: --require-hashes'), 2)
+        self.assertNotIn('GITHUB_PATH', bootstrap)
+        self.assertNotIn('packaging-tools', job("foreground"))
 
     def test_actual_aggregate_gate_all_result_pairs(self):
         aggregate = job("repository-checks")

@@ -32,7 +32,9 @@
     "tests/packaging/expected-artifacts.json",
     "docs/PACKAGE-BUILD.md",
     "tools/packaging/README.md",
-    "tools/packaging/build-requirements.lock"
+    "tools/packaging/build-requirements.lock",
+    "scripts/check-packaging.py",
+    "tests/check-packaging-test.py"
   ],
   "roles": [
     "backlog-project-monitor",

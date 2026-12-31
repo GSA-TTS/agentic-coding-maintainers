@@ -33,6 +33,7 @@ only-include = [
   "docs/PACKAGE-WORKSPACE-CONTRACT.md", "docs/PACKAGE-BUILD.md",
   "packaging", "src/agentic_workflows",
   "scripts/package-inventory.py", "scripts/build-workspace-payload.py",
+  "scripts/check-packaging.py", "tests/check-packaging-test.py",
   "tests/package-inventory-test.py", "tests/fixtures/package-inventory",
   "tests/packaging/test_build.py", "tests/packaging/expected-artifacts.json",
   "tools/packaging/README.md", "tools/packaging/build-requirements.lock",

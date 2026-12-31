@@ -58,7 +58,7 @@ WORKFLOWS_BUILD_BINDING=<BINDING> python -I -B -m hatchling build -t sdist -d /s
 python -I -B scripts/build-workspace-payload.py --sdist /sandbox/dist-a/gsa_agentic_workflows-0.7.0.tar.gz --stage /sandbox/sdist-stage --expected-binding <BINDING>
 # In sdist-stage, no .git, excluded skill trees or full checkout:
 WORKFLOWS_BUILD_BINDING=<BINDING> python -I -B -m hatchling build -t wheel -d /sandbox/wheel-a
-python -I -B -m pytest -p no:cacheprovider tests/packaging/test_build.py
+WORKFLOWS_BUILD_PYTHON=/sandbox/build-tools/bin/python python -I -B scripts/check-packaging.py
 python -I -B tests/package-inventory-test.py
 ```
 
@@ -78,7 +78,8 @@ Retain artifact SHA-256, actual counts/sizes, source/recipe/lock identity, OS,
 architecture, interpreter and timestamp policy outside artifacts. Test the **same
 wheel digest** out of tree on separately qualified macOS and glibc Linux. No
 installed qualification is claimed by source tests. Primary owns full `make check`,
-pinned all-files pre-commit, quality roots/pytest integration and independent review.
+pinned all-files pre-commit, validation of the integrated quality/pytest gates and
+independent review.
 
 ## Format and limits
 
@@ -101,5 +102,8 @@ bump, publication, release setting, CI permission or scanner change belongs here
 The primary supplied the reviewed hashed build/test lock; no uv qualification is
 claimed. Pending: actual offline locked-builder sandbox results and size
 measurements, clean committed source binding, outer-byte reproducibility, full
-quality gates, fixed-head reviews and installed-platform proof. Neither proposed
+quality gates, fixed-head reviews and installed-platform proof. The dedicated
+wrapper now registers the exact packaging suite in test-rest and the existing CI
+check job, with separate hash-locked build tooling; see tools/packaging/README.md.
+Shared gate scripts and CI remain source-only, absent from artifacts. Neither proposed
 commands nor passing local fixtures substitute for those observations.
