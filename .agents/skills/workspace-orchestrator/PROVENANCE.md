@@ -1,5 +1,14 @@
 # Provenance
 
+## Prospective consumer standing-decision guidance — 2026-12-31
+
+Under GSA-TTS/agentic-coding-maintainers#66, clarify that a consumer's adopted
+policy may permit a bounded explicit standing human merge decision. Preserve
+per-head evaluation, independent review/checks, consumer authority, provenance
+and the default exact-head decision path. This source amendment activates no
+exception or grant. Operator/service/start guidance and the workspace command
+copy change together; canonical file hashes must match the reviewed bytes.
+
 This skill was copied with the source author's authorization from the
 `review_things` repository on 2026-10-16.
 

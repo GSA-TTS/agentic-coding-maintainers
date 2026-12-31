@@ -118,14 +118,18 @@ runtime fanout or whole-candidate readiness.
 Recheck live head, checks and review state before any authorized remote action.
 Present one compact human merge request binding approver identity, repository/PR
 identity, exact head SHA, base, method and policy revision, with current evidence
-and every closure/deletion effect. Every merge requires this explicit decision;
-the former solo-agent-review-only exception no longer supplies authority. Inspect
+and every closure/deletion effect. Every merge requires an explicit human decision;
+after adoption, a covered standing decision under the canonical scoped-autonomy
+contract can replace repeated prompts, never the exact-head evaluation or gates.
+The former solo-agent-review-only exception no longer supplies authority. Inspect
 PR descriptions, all commits reaching the base and final squash text for closing
 keywords; separate authorization must name every affected issue, including
 cross-repository targets. Merge approval alone never authorizes closure.
 After the human decision, promptly recheck dependencies, CODEOWNER, threads,
 draft status, CI, acceptance and merge rules; the agent submits only the approved
-normal SHA-guarded merge. Changed heads invalidate the decision. Agent booleans
+normal SHA-guarded merge. Changed heads invalidate per-head decisions and prior
+evaluations; a still-covered standing decision requires renewed review/checks
+and a fresh evaluation. Policy amendments still need exact-head approval. Agent booleans
 or model votes cannot replace it. Auto-merge enablement and queue admission also
 need their own human decisions and are deferred from the first delivery. Observe
 the actual remote result. Approval, queue entry, merge and delivery remain distinct.

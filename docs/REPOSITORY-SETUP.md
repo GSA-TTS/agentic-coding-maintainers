@@ -44,7 +44,10 @@ evidence, and verify green required CI and resolved threads. The additional
 [human merge decision](SCOPED-AUTONOMY.md) must identify the approver,
 repository/PR, exact head SHA, target base branch, merge method and applicable
 policy revision before an agent submits the normal SHA-guarded squash merge.
-A changed head requires renewed authorization. Neither zero required GitHub
+A changed head requires renewed evaluation/review/checks and renewed per-head
+authorization unless an adopted bounded standing human decision under that
+contract still covers it. No repository setting activates that exception.
+Neither zero required GitHub
 approvals nor agent review evidence substitutes for this human decision. These
 workflow requirements do not change the native zero-review setting.
 Administrator bypass is not part of this workflow.
