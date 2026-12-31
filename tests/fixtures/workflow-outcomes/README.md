@@ -22,9 +22,31 @@ and output content digests before execution and review.
 `brief/expected-vN-r2.md` corrects its citation/label presentation: onboarding cites
 A1, live status cites C1, the v1 next step is explicitly a recommendation, and v2
 reports East's last known status without adding an uncited attendance claim.
+For v1, r2 is superseded historical material: it incorrectly attributes the
+reservation release to the coordinator. The current v1 candidate is
+`brief/expected-v1-r3.md`; v2 remains `brief/expected-v2-r2.md`.
 These are proposed answers, not independently approved labels. The two input
-revisions remain separate from answer revision r2. Alternative supported wording
+revisions remain separate from answer revisions. Alternative supported wording
 can pass review; exact wording is not a briefing acceptance requirement.
+
+### Answer and negative correction history (2026-12-31)
+
+V1 answer r3 changes only “the coordinator released that reservation [B1]” to
+“that reservation was released [B1]”. B1 reports a release but does not identify
+who performed it. The original and r2 answers remain byte-preserved history,
+not accepted current answers. Independent review of r3 is still required.
+
+Brief negative-set correction revision 2 (recorded here, without changing the
+JSON list format) applies the same exact phrase replacement to
+`omitted-decision.excerpt`, `omitted-decision.contrast`, and
+`missing-conflict.contrast`. The previous revision used the actor-attributing
+phrase above in all three places; all other text in those entries is unchanged.
+This correction also adds `invented-release-actor` under `brief:integrity`:
+reviewers must reject an asserted release actor absent source support, even
+when the citation is valid. Its contrast reports only the release. These label
+corrections do not change frozen sources or criterion revision 2, and do not
+constitute an accepted review. Literal regression checks preserve history and
+the intended contrast; semantic support still requires independent review.
 
 All rubric rows are mandatory. Reviewers must independently inspect the actual
 answer against the selected source revision, adjudicate **every factual claim**,

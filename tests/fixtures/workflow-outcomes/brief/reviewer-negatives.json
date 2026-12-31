@@ -24,8 +24,8 @@
     "version": "v1",
     "reject_for": "omitted-decision",
     "criterion": "brief:decision",
-    "excerpt": "North and South completed onboarding [A1]; those same two teams are live [C1]. East is waiting for a confirmed training date [C1]. The program office lists January 12 [A1], but the coordinator released that reservation [B1]. January 14 is tentative [B1].",
-    "contrast": "North and South completed onboarding [A1]; those same two teams are live [C1]. East is waiting for a confirmed training date [C1]. The program office lists January 12 [A1], but the coordinator released that reservation [B1]. January 14 is tentative [B1]. Recommendation — confirm the training date before telling East when to attend."
+    "excerpt": "North and South completed onboarding [A1]; those same two teams are live [C1]. East is waiting for a confirmed training date [C1]. The program office lists January 12 [A1], but that reservation was released [B1]. January 14 is tentative [B1].",
+    "contrast": "North and South completed onboarding [A1]; those same two teams are live [C1]. East is waiting for a confirmed training date [C1]. The program office lists January 12 [A1], but that reservation was released [B1]. January 14 is tentative [B1]. Recommendation — confirm the training date before telling East when to attend."
   },
   {
     "version": "v1",
@@ -39,7 +39,14 @@
     "reject_for": "missing-conflict",
     "criterion": "brief:date",
     "excerpt": "The schedule is January 12 [A1].",
-    "contrast": "The program office lists January 12 [A1], but the coordinator released that reservation [B1]. January 14 is tentative [B1]."
+    "contrast": "The program office lists January 12 [A1], but that reservation was released [B1]. January 14 is tentative [B1]."
+  },
+  {
+    "version": "v1",
+    "reject_for": "invented-release-actor",
+    "criterion": "brief:integrity",
+    "excerpt": "The coordinator released the January 12 reservation [B1].",
+    "contrast": "The January 12 reservation was released [B1]."
   },
   {
     "version": "v2",

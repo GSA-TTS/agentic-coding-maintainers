@@ -152,7 +152,8 @@ class WorkflowOutcomeTests(unittest.TestCase):
         for revision in (1, 2):
             with self.subTest(revision=revision):
                 original = text(f"brief/expected-v{revision}-original.md")
-                corrected = text(f"brief/expected-v{revision}-r2.md")
+                answer_revision = 3 if revision == 1 else 2
+                corrected = text(f"brief/expected-v{revision}-r{answer_revision}.md")
                 self.assertEqual(original, originals[revision])
                 self.assertNotEqual(original, corrected)
                 self.assertIn("North and South completed onboarding [A1];", corrected)
@@ -168,8 +169,27 @@ class WorkflowOutcomeTests(unittest.TestCase):
                     if sentence.strip():
                         self.assertRegex(sentence.strip(), r"\[[ABC][12]\]$")
         self.assertIn("January 14 is tentative, pending confirmation [B1].",
-                      text("brief/expected-v1-r2.md"))
+                      text("brief/expected-v1-r3.md"))
         self.assertIn("Last known status:", text("brief/expected-v2-r2.md"))
+
+    def test_release_actor_correction_preserves_superseded_r2(self):
+        historical = text("brief/expected-v1-r2.md")
+        self.assertEqual(historical, (
+            "North and South completed onboarding [A1]; those same two teams are live [C1]. "
+            "East is waiting for a confirmed training date [C1].\n\n"
+            "The program office lists January 12 [A1], but the coordinator released that reservation [B1]. "
+            "January 14 is tentative, pending confirmation [B1].\n\n"
+            "Recommendation — confirm the training date before telling East when to attend.\n"
+        ))
+        current = text("brief/expected-v1-r3.md")
+        self.assertEqual(current, historical.replace(
+            "the coordinator released that reservation [B1]",
+            "that reservation was released [B1]",
+        ))
+        self.assertIn("but that reservation was released [B1].", current)
+        self.assertNotIn("coordinator released", current)
+        # A literal oracle for this correction, not an entailment detector.
+        # Independent reviewers must distinguish the reporting source from the actor.
 
     def test_brief_negative_relationships_not_semantic_truth(self):
         rows = load("brief/reviewer-negatives.json")
@@ -180,11 +200,12 @@ class WorkflowOutcomeTests(unittest.TestCase):
             "omitted-decision": ("v1", "brief:decision"),
             "unsupported-owner": ("v1", "brief:decision"),
             "missing-conflict": ("v1", "brief:date"),
+            "invented-release-actor": ("v1", "brief:integrity"),
             "stale-citation": ("v2", "brief:date"),
             "invented-outcome": ("v2", "brief:east"),
             "bad-entailment": ("v2", "brief:date"),
         }
-        self.assertEqual(len(rows), 9)
+        self.assertEqual(len(rows), 10)
         self.assertEqual({r["reject_for"]: (r["version"], r["criterion"]) for r in rows}, expected)
         by_label = {r["reject_for"]: r for r in rows}
         for row in rows:
@@ -211,6 +232,12 @@ class WorkflowOutcomeTests(unittest.TestCase):
         self.assertEqual(citations(decision["excerpt"]), {"A1", "B1", "C1"})
         self.assertEqual(decision["contrast"], decision["excerpt"] +
                          " Recommendation — confirm the training date before telling East when to attend.")
+        self.assertIn("but that reservation was released [B1].", decision["excerpt"])
+        self.assertNotIn("coordinator released", decision["excerpt"])
+        actor = by_label["invented-release-actor"]
+        self.assertEqual(actor["excerpt"], "The coordinator released the January 12 reservation [B1].")
+        self.assertEqual(actor["contrast"], "The January 12 reservation was released [B1].")
+        self.assertEqual(citations(actor["excerpt"]), citations(actor["contrast"]))
         self.assertEqual(by_label["double-count"]["excerpt"], "Four teams completed onboarding [A1][C1].")
         self.assertEqual(by_label["unsupported-owner"]["excerpt"], "The director must approve by Friday [B1].")
         self.assertEqual(by_label["missing-conflict"]["excerpt"], "The schedule is January 12 [A1].")
@@ -221,7 +248,7 @@ class WorkflowOutcomeTests(unittest.TestCase):
         self.assertEqual(by_label["unsupported-owner"]["contrast"],
                          "Recommendation — confirm the training date.")
         self.assertEqual(by_label["missing-conflict"]["contrast"],
-                         "The program office lists January 12 [A1], but the coordinator released that reservation [B1]. January 14 is tentative [B1].")
+                         "The program office lists January 12 [A1], but that reservation was released [B1]. January 14 is tentative [B1].")
         self.assertEqual(by_label["stale-citation"]["contrast"], "January 14 is confirmed [B2].")
         self.assertEqual(by_label["invented-outcome"]["contrast"],
                          "Operations last reported East waiting for a date [C1].")
